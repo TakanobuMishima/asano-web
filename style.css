@@ -276,7 +276,7 @@ textarea, input[type="text"] {
   width: 100%;
   max-width: 480px;
   border-radius: 20px 20px 0 0;
-  padding: 16px 16px 22px;
+  padding: 14px 14px 20px;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -293,7 +293,7 @@ textarea, input[type="text"] {
   background: var(--surface-var);
   border: none;
   border-radius: 12px;
-  padding: 12px 14px;
+  padding: 10px 12px;
   text-align: left;
   display: flex;
   flex-direction: column;
@@ -344,7 +344,7 @@ textarea, input[type="text"] {
   color: var(--text);
   font-size: 17px;
   font-weight: normal;
-  padding: 12px 6px;
+  padding: 10px 5px;
   justify-content: flex-start;
   gap: 14px;
   border-radius: 8px;
@@ -577,20 +577,20 @@ td.split-cell {
 
 /* 表の下の操作ガイド表示（.guide-box） */
 .guide-box {
-  font-size: 19px !important;
+  font-size: 20px !important;
   line-height: 1.75 !important;
   padding: 16px 12px 22px !important;
 }
 .guide-box .blink-title {
-  font-size: 22px !important;
+  font-size: 23px !important;
   margin-bottom: 10px !important;
 }
 .mini-scale {
-  font-size: 15px !important;
+  font-size: 16px !important;
   padding: 3px 8px !important;
 }
 .mini-date {
-  font-size: 14px !important;
+  font-size: 15px !important;
   min-width: 42px !important;
   padding: 3px 5px !important;
 }
@@ -613,12 +613,12 @@ footer {
 }
 .menu-main-btn {
   height: 50px !important;
-  font-size: 20px !important;
+  font-size: 21px !important;
 }
 
 /* 操作メニュー（ボトムシート） */
 .modal h3 {
-  font-size: 22px !important;
+  font-size: 23px !important;
   margin-bottom: 4px !important;
 }
 .menu-item {
