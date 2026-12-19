@@ -283,6 +283,7 @@ textarea, input[type="text"] {
   max-height: 85dvh;
   overflow-y: auto;
   border-top: 1px solid #3a3a40;
+  : transform 0.2s ease; 
 }
 .modal h3 { margin: 0; font-size: 18px; }
 .row { display: flex; gap: 8px; }
