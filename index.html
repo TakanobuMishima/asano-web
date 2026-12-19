@@ -714,17 +714,30 @@ function onJobClick(jobId, rIdx) {
   const job = state.jobs.find(j => j.id === jobId);
   if (!job) return;
   document.getElementById('jobModalTitle').textContent = job.name;
+  document.getElementById('jobRoutesView').textContent = job.highwayRoutes || '';
+  document.getElementById('jobRoutesView').style.display = job.highwayRoutes ? 'block' : 'none';
+  document.getElementById('jobMemoView').textContent = job.memo || '（メモはありません）';
+  document.getElementById('jobFixLabel').textContent = job.fixedPersonId != null ? '固定を解除する' : 'この仕事を固定する';
   document.getElementById('jobMemoEdit').value = job.memo || '';
   document.getElementById('jobRoutesEdit').value = job.highwayRoutes || '';
-  document.getElementById('jobRoutesView').textContent = job.highwayRoutes || '';
   renderJobThumbs();
+  switchJobMode(false);
   document.getElementById('jobModal').classList.add('active');
 }
-function closeJobModal() { document.getElementById('jobModal').classList.remove('active'); activeJobId = null; }
+function switchJobMode(isEdit) {
+  document.getElementById('jobViewMode').style.display = isEdit ? 'none' : 'flex';
+  document.getElementById('jobEditMode').style.display = isEdit ? 'flex' : 'none';
+}
+function closeJobModal() {
+  document.getElementById('jobModal').classList.remove('active');
+  activeJobId = null;
+}
 function renderJobThumbs() {
   const job = state.jobs.find(j => j.id === activeJobId);
   const imgs = job?.imagesBase64 || [];
-  document.getElementById('jobThumbs').innerHTML = imgs.map((b64, i) =>
+  const el = document.getElementById('jobThumbs');
+  el.style.display = imgs.length ? 'flex' : 'none';
+  el.innerHTML = imgs.map((b64, i) =>
     `<img src="data:image/jpeg;base64,${b64}" onclick="openImgViewer('job', ${activeJobId}, ${i})">`
   ).join('');
 }
@@ -734,7 +747,10 @@ async function saveJobMemo() {
   job.memo = document.getElementById('jobMemoEdit').value;
   job.highwayRoutes = document.getElementById('jobRoutesEdit').value;
   await persist();
-  closeJobModal();
+  document.getElementById('jobRoutesView').textContent = job.highwayRoutes || '';
+  document.getElementById('jobRoutesView').style.display = job.highwayRoutes ? 'block' : 'none';
+  document.getElementById('jobMemoView').textContent = job.memo || '（メモはありません）';
+  switchJobMode(false);
 }
 function handleJobImages(e) {
   const job = state.jobs.find(j => j.id === activeJobId);
@@ -755,7 +771,12 @@ async function renameJobPrompt(jobId = activeJobId) {
   const job = state.jobs.find(j => j.id === jobId);
   if (!job) return;
   const n = prompt('コース名を入力', job.name);
-  if (n && n.trim()) { job.name = n.trim(); await persist(); renderTable(); if (activeJobId) document.getElementById('jobModalTitle').textContent = job.name; }
+  if (n && n.trim()) {
+    job.name = n.trim();
+    await persist();
+    renderTable();
+    if (activeJobId) document.getElementById('jobModalTitle').textContent = job.name;
+  }
 }
 async function toggleJobFixFromModal() { if (activeJobId) { await toggleJobFix(activeJobId); closeJobModal(); } }
 async function toggleJobFix(jobId) {
