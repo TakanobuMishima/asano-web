@@ -95,7 +95,7 @@
     <h1>設定</h1>
   </header>
   <div class="screen-body">
-    <p style="font-size:13px;color:var(--text-sub);margin:0;">
+    <p style="font-size:18px;color:var(--text-sub);margin:0;line-height:1.5;">
       Android版から書き出したバックアップJSONをそのまま読み込めます。
     </p>
     <div class="row">
@@ -105,9 +105,9 @@
     <button style="padding:12px;" onclick="document.getElementById('importInput').click()">バックアップを読込 (JSON)</button>
     <input id="importInput" type="file" accept="application/json,.json" hidden onchange="importBackupFile(event)">
     <button class="danger" style="padding:12px;" onclick="resetToDefault()">初期データに戻す (default_data.json)</button>
-    <div style="font-size:13px;color:var(--text-sub);margin-top:8px;">
-      表示倍率調整：<span id="settingsScaleLabel" style="color: var(--primary); font-weight: bold;">×1.0</span>
-      <div class="row" style="margin-top:6px;">
+    <div style="font-size:18px;color:var(--text-sub);margin-top:12px;">
+      表示倍率調整：<span id="settingsScaleLabel" style="color: var(--primary); font-weight: bold; font-size: 22px; margin-left: 4px;">×1.0</span>
+      <div class="row" style="margin-top:8px;">
         <button onclick="changeScale(-0.1)">－ 小さく</button>
         <button onclick="resetScale()">×1.0 リセット</button>
         <button onclick="changeScale(0.1)">＋ 大きく</button>
