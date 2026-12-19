@@ -308,9 +308,21 @@ function renderFooter() {
 }
 
 function setMode(m) {
+  const prevMode = activeMode;
   activeMode = m;
   swapSource = null;
+
+  // 操作メニューからモードへ切り替えたときは、メニューの履歴を閉じる
   closeMenuModal();
+
+  // 新しくモードに入ったときは「モード用」の履歴を追加して、戻るボタンで解除できるようにする
+  if (m && !prevMode) {
+    pushOverlayState('mode');
+  } else if (!m && prevMode && !isClosingByPopstate && history.state && history.state.overlay === 'mode') {
+    // 「完了」ボタンで閉じたときは、追加しておいた履歴も1つ戻す
+    history.back();
+  }
+
   renderFooter();
   renderTable();
 }
@@ -816,6 +828,13 @@ function closeActiveOverlay() {
   }
   if (document.getElementById('menuModal').classList.contains('active')) {
     document.getElementById('menuModal').classList.remove('active');
+    return true;
+  }
+   if (activeMode) {
+    activeMode = null;
+    swapSource = null;
+    renderFooter();
+    renderTable();
     return true;
   }
   return false;
