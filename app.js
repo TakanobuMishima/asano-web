@@ -845,3 +845,68 @@ closeImgViewer = function() { closeWithHistory(() => { document.getElementById('
   renderTable();
   scrollToThisWeek();
 })();
+
+/* =========================================================================
+   15. 画面の引き下げ更新（プル・トゥ・リフレッシュ）
+   ========================================================================= */
+(() => {
+  const mainEl = document.getElementById('mainArea') || document.querySelector('main');
+  const indicator = document.getElementById('pullIndicator');
+  if (!mainEl || !indicator) return;
+
+  let startY = 0;
+  let pulling = false;
+  let pullDist = 0;
+  const THRESHOLD = 65; // この距離(px)以上引いて離すと更新
+
+  mainEl.addEventListener('touchstart', (e) => {
+    // ドラッグ＆ドロップ中や、モーダル表示中、一番上までスクロールしていない時は反応させない
+    if (dragState || document.querySelector('.modal-bg.active, .screen.active')) return;
+    if (mainEl.scrollTop > 0) return;
+    startY = e.touches[0].clientY;
+    pulling = true;
+    pullDist = 0;
+  }, { passive: true });
+
+  mainEl.addEventListener('touchmove', (e) => {
+    if (!pulling || dragState) return;
+    const deltaY = e.touches[0].clientY - startY;
+    // 上にスワイプ（通常スクロール）や下に少し触れただけの時は何もしない
+    if (deltaY <= 8) {
+      pullDist = 0;
+      indicator.style.opacity = '0';
+      return;
+    }
+    if (mainEl.scrollTop > 0) {
+      pulling = false;
+      indicator.style.opacity = '0';
+      return;
+    }
+
+    // 引っ張った量に応じてアイコンを下に出して回転させる（抵抗感あり）
+    pullDist = Math.min(deltaY * 0.5, 95);
+    indicator.classList.add('pulling');
+    indicator.style.opacity = String(Math.min(pullDist / 50, 1));
+    indicator.style.transform = `translate(-50%, ${pullDist - 40}px) rotate(${pullDist * 4}deg)`;
+    if (pullDist >= THRESHOLD) {
+      indicator.classList.add('ready');
+    } else {
+      indicator.classList.remove('ready');
+    }
+  }, { passive: true });
+
+  mainEl.addEventListener('touchend', () => {
+    if (!pulling) return;
+    pulling = false;
+    indicator.classList.remove('pulling', 'ready');
+    indicator.style.opacity = '0';
+    indicator.style.transform = 'translate(-50%, -60px)';
+
+    if (pullDist >= THRESHOLD) {
+      if (navigator.vibrate) navigator.vibrate(25);
+      // 引き下げ更新時の動作：日表示を閉じて今週の位置へ戻し、表を再描画
+      reloadToThisWeek();
+    }
+    pullDist = 0;
+  }, { passive: true });
+})();
