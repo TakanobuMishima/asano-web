@@ -928,17 +928,117 @@ async function shareBackup() {
     exportBackup();
   }
 }
-function importBackupFile(e) {
-  const file = e.target.files?.[0]; if (!file) return;
-  const r = new FileReader();
-  r.onload = async () => {
-    try {
-      applyImportedJson(JSON.parse(r.result));
-      await persist(); renderFooter(); renderTable(); scrollToThisWeek(); closeSettingsScreen();
-      alert('読み込みました');
-    } catch { alert('JSONの読み込みに失敗しました'); }
-  };
-  r.readAsText(file, 'utf-8'); e.target.value = '';
+async function importBackupFile(e) {
+  const file = e.target.files?.[0];
+  if (!file) return;
+
+  try {
+    const text = await file.text();
+    const data = JSON.parse(text);
+
+    // 簡易バリデーション
+    if (!data || (!Array.isArray(data.jobs) && !Array.isArray(data.people))) {
+      alert('有効なバックアップJSONファイルではありません。');
+      return;
+    }
+
+    // 既存のカスタム確認ダイアログを使って読み込み項目を選ばせる
+    openConfirmDialog({
+      type: 'add',
+      icon: '☁',
+      title: '復元の確認',
+      bodyHtml: `
+        <div>読み込む項目を選択してください：</div>
+        <div class="restore-check-list">
+          <label class="restore-check-item">
+            <input type="checkbox" id="chkRestoreTable" checked>
+            <span>表（コース・人・基準日・停止日）</span>
+          </label>
+          <label class="restore-check-item">
+            <input type="checkbox" id="chkRestoreMemo" checked>
+            <span>メモ・画像（コース / 人）</span>
+          </label>
+          <label class="restore-check-item">
+            <input type="checkbox" id="chkRestoreRoute" checked>
+            <span>行き先ルート（高速道路情報）</span>
+          </label>
+        </div>
+        <div class="dialog-warn-text">※チェックを入れた項目が上書きされます</div>
+      `,
+      okLabel: '読み込む',
+      onConfirm: async () => {
+        const useTable = document.getElementById('chkRestoreTable')?.checked;
+        const useMemo  = document.getElementById('chkRestoreMemo')?.checked;
+        const useRoute = document.getElementById('chkRestoreRoute')?.checked;
+
+        if (!useTable && !useMemo && !useRoute) {
+          alert('読み込む項目が1つも選択されていません。');
+          return;
+        }
+
+        const oldJobMap = new Map(state.jobs.map(j => [j.id, j]));
+        const oldPersonMap = new Map(state.people.map(p => [p.id, p]));
+        const newJobMap = new Map((data.jobs || []).map(j => [j.id, j]));
+        const newPersonMap = new Map((data.people || []).map(p => [p.id, p]));
+
+        if (useTable) {
+          const mergedJobs = (data.jobs || []).map(nj => {
+            const oj = oldJobMap.get(nj.id);
+            return {
+              ...nj,
+              memo: useMemo ? (nj.memo ?? '') : (oj?.memo ?? ''),
+              imagesBase64: useMemo ? (nj.imagesBase64 ?? []) : (oj?.imagesBase64 ?? []),
+              highwayRoutes: useRoute ? (nj.highwayRoutes ?? '') : (oj?.highwayRoutes ?? '')
+            };
+          });
+          const mergedPeople = (data.people || []).map(np => {
+            const op = oldPersonMap.get(np.id);
+            return {
+              ...np,
+              memo: useMemo ? (np.memo ?? '') : (op?.memo ?? ''),
+              imagesBase64: useMemo ? (np.imagesBase64 ?? []) : (op?.imagesBase64 ?? [])
+            };
+          });
+
+          state.jobs = mergedJobs;
+          state.people = mergedPeople;
+          if (data.stoppedDates) state.stoppedDates = data.stoppedDates;
+          if (data.settings) state.settings = { ...state.settings, ...data.settings };
+        } else {
+          state.jobs = state.jobs.map(oj => {
+            const nj = newJobMap.get(oj.id);
+            if (!nj) return oj;
+            return {
+              ...oj,
+              memo: useMemo ? (nj.memo ?? '') : (oj.memo ?? ''),
+              imagesBase64: useMemo ? (nj.imagesBase64 ?? []) : (oj.imagesBase64 ?? []),
+              highwayRoutes: useRoute ? (nj.highwayRoutes ?? '') : (oj.highwayRoutes ?? '')
+            };
+          });
+          state.people = state.people.map(op => {
+            const np = newPersonMap.get(op.id);
+            if (!np) return op;
+            return {
+              ...op,
+              memo: useMemo ? (np.memo ?? '') : (op.memo ?? ''),
+              imagesBase64: useMemo ? (np.imagesBase64 ?? []) : (op.imagesBase64 ?? [])
+            };
+          });
+        }
+
+        await persist();
+        renderFooter();
+        renderTable();
+        scrollToThisWeek();
+        closeSettingsScreen();
+        alert('読み込みました');
+      }
+    });
+  } catch {
+    alert('JSONの読み込みに失敗しました');
+  } finally {
+    e.target.value = '';
+  }
 }
 function applyImportedJson(json) {
   state = {
