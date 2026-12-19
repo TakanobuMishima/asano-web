@@ -5,102 +5,165 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>浅野便</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#1976d2">
+<meta name="theme-color" content="#1E1E1E">
 <style>
   :root {
-    --primary: #1976d2;
-    --primary-bg: #e3f2fd;
-    --error: #c62828;
-    --error-bg: #ffebee;
-    --surface: #ffffff;
-    --surface-var: #f5f5f5;
-    --border: #d0d7de;
-    --text: #1f2328;
-    --text-sub: #57606a;
+    --bg: #121212;
+    --surface: #1e1e1e;
+    --surface-var: #2b2b30;
+    --primary: #d0bcff;
+    --primary-on: #381e72;
+    --primary-container: #4f378b;
+    --error: #8e241c;
+    --error-bright: #ffb4ab;
+    --error-btn: #b71c1c;
+    --this-week: #3c3a42;
+    --border: #4a4a50;
+    --border-strong: #888;
+    --text: #e6e1e5;
+    --text-sub: #c4c0c9;
+    --scale: 1.0;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
     margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
-    background: var(--surface); color: var(--text);
+    background: var(--bg); color: var(--text);
     display: flex; flex-direction: column; height: 100dvh; overflow: hidden;
   }
+
   /* Header */
   header {
     display: flex; align-items: center; gap: 8px;
-    padding: 8px 12px; background: var(--surface-var); border-bottom: 1px solid var(--border);
-    flex-shrink: 0;
+    padding: 8px 12px; background: var(--surface);
+    border-bottom: 1px solid #2e2e32; flex-shrink: 0;
   }
-  header h1 { margin: 0; font-size: 18px; }
+  header h1 { margin: 0; font-size: 19px; font-weight: bold; }
+  header .ver { font-size: 12px; color: var(--text-sub); }
   header .spacer { flex: 1; }
   button {
     font-family: inherit; font-size: 14px; font-weight: bold;
-    border-radius: 8px; border: 1px solid var(--border);
-    background: var(--surface); color: var(--text); padding: 6px 12px; cursor: pointer;
+    border-radius: 8px; border: 1px solid #666;
+    background: transparent; color: var(--text); padding: 6px 12px; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
   }
-  button.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
-  button.danger { background: var(--error); color: #fff; border-color: var(--error); }
+  button.primary { background: var(--primary); color: var(--primary-on); border-color: var(--primary); }
+  button.danger { background: var(--error-btn); color: #fff; border-color: var(--error-btn); }
+  button.icon-btn { border: none; padding: 6px; font-size: 18px; }
+  button.scale-btn {
+    background: var(--error-btn); color: #fff; border: 1px solid rgba(255,255,255,0.7);
+    padding: 3px 8px; font-size: 13px; border-radius: 6px;
+  }
   button:active { opacity: 0.7; }
 
-  /* Main Table */
-  main { flex: 1; overflow: auto; position: relative; }
+  /* Main Scroll Area */
+  main { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 0 4px; }
+  .table-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
   table { border-collapse: collapse; width: max-content; }
   th, td {
     border: 1px solid var(--border); text-align: center; vertical-align: middle;
-    min-width: 66px; height: 54px; padding: 2px; font-size: 15px; background: var(--surface);
+    min-width: calc(64px * var(--scale));
+    height: calc(52px * var(--scale));
+    padding: 2px;
+    font-size: calc(21px * var(--scale));
+    background: var(--bg); color: var(--text);
+    user-select: none;
   }
   th.sticky-col, td.sticky-col {
-    position: sticky; left: 0; z-index: 2; background: #f8f9fa; min-width: 72px; font-weight: bold;
-    border-right: 2px solid #888;
+    position: sticky; left: 0; z-index: 2;
+    background: var(--bg);
+    min-width: calc(68px * var(--scale));
+    font-weight: bold;
+    border-right: 2px solid var(--border-strong);
   }
   thead th {
-    position: sticky; top: 0; z-index: 3; background: #f0f4f8; height: 48px; font-size: 13px;
-    border-bottom: 2px solid #888; cursor: pointer;
+    position: sticky; top: 0; z-index: 3; background: var(--bg);
+    height: calc(48px * var(--scale));
+    font-size: calc(15px * var(--scale));
+    line-height: 1.15;
+    border-bottom: 2px solid var(--border-strong);
+    cursor: pointer;
   }
-  thead th.sticky-col { z-index: 4; }
-  th.this-week, td.this-week { background: #eef3f8; }
-  th.stopped, td.stopped { background: var(--error-bg) !important; color: var(--error); }
-  th.today { background: var(--primary-bg) !important; border: 2px solid var(--primary); }
-  td.temp-weekly { background: #333; color: #fff; }
-  td.temp-daily { background: #fff3e0; border: 1.5px solid #ef6c00; }
-  td.fixed-cell { text-decoration: underline; }
-  td.split-cell { font-size: 11px; line-height: 1.2; }
-  td.boundary { border-right: 3px solid #666; }
+  thead th.sticky-col { z-index: 4; font-size: calc(14px * var(--scale)); }
+  th.this-week, td.this-week { background: var(--this-week); font-weight: bold; }
+  th.stopped, td.stopped { background: var(--error) !important; color: #ffdad6; }
+  th.today { background: var(--primary-container) !important; outline: 2px solid var(--primary); outline-offset: -2px; }
+  td.temp-weekly { background: #f2f2f7 !important; color: #1c1c1e !important; font-weight: bold; border-radius: 6px; }
+  td.temp-daily { background: #4a4458 !important; color: #e8def8 !important; outline: 1.5px solid #d0bcff; outline-offset: -2px; border-radius: 6px; font-weight: bold; }
+  td.fixed-cell { text-decoration: underline; background: #333b2e; }
+  td.split-cell { font-size: calc(13px * var(--scale)); line-height: 1.1; font-weight: bold; }
+  td.swap-selected { outline: 3px solid var(--primary); outline-offset: -3px; }
+  td.target-mode { outline: 2px solid rgba(208,188,255,0.7); outline-offset: -2px; }
+  th.boundary, td.boundary { border-right: 2.5px solid var(--border-strong); }
+
+  /* Guide text below table */
+  .guide-box { padding: 14px 8px 18px; font-size: 15px; line-height: 1.6; color: var(--text-sub); }
+  .guide-box .blink-title { text-align: center; font-size: 17px; font-weight: bold; color: var(--primary); margin-bottom: 8px; }
+  .guide-box .hl { color: var(--primary); font-weight: bold; }
+  @keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0.25;} }
+  .blink { animation: blink 1.1s infinite; }
 
   /* Footer */
   footer {
-    display: flex; gap: 8px; padding: 8px 12px;
-    background: var(--surface-var); border-top: 1px solid var(--border); flex-shrink: 0;
+    background: var(--surface); border-top: 1px solid #2e2e32;
+    padding: 8px 12px 10px; flex-shrink: 0;
+    display: flex; flex-direction: column; gap: 8px;
   }
-  footer button { flex: 1; padding: 10px 6px; }
+  .footer-top { display: flex; align-items: center; justify-content: space-evenly; }
+  .video-btn {
+    background: var(--primary); color: var(--primary-on); border: none;
+    padding: 7px 18px; border-radius: 8px; font-size: 15px; font-weight: bold;
+    text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .check-wrap {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 4px 12px; border-radius: 8px; cursor: pointer; font-size: 15px; font-weight: bold;
+  }
+  .check-wrap.unchecked { background: rgba(183,28,28,0.28); border: 1.5px solid #ef5350; color: #ff8a80; }
+  .check-wrap input { width: 18px; height: 18px; accent-color: var(--primary); }
+  .menu-main-btn {
+    width: 100%; height: 42px; background: var(--primary); color: var(--primary-on);
+    border: none; border-radius: 10px; font-size: 16px; font-weight: bold;
+  }
+  .control-bar { display: flex; flex-direction: column; gap: 8px; }
+  .control-bar .row { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
 
-  /* Views / Overlays */
+  /* Screens / Overlays */
   .screen {
-    position: fixed; inset: 0; background: var(--surface); z-index: 20;
+    position: fixed; inset: 0; background: var(--bg); z-index: 20;
     display: none; flex-direction: column;
   }
   .screen.active { display: flex; }
   .screen-body { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
   textarea, input[type="text"] {
     width: 100%; font-family: inherit; font-size: 16px; padding: 10px;
-    border: 1px solid var(--border); border-radius: 8px;
+    border: 1px solid #555; border-radius: 8px; background: var(--surface); color: var(--text);
   }
   .thumbs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
-  .thumbs img { height: 96px; border-radius: 8px; border: 1px solid var(--border); object-fit: cover; cursor: pointer; }
+  .thumbs img { height: 100px; border-radius: 8px; border: 1px solid #555; object-fit: cover; cursor: pointer; }
 
-  /* Modal */
+  /* Modal / BottomSheet */
   .modal-bg {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 50;
+    position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 50;
     display: none; align-items: flex-end; justify-content: center;
   }
   .modal-bg.active { display: flex; }
   .modal {
     background: var(--surface); width: 100%; max-width: 480px;
-    border-radius: 16px 16px 0 0; padding: 16px; display: flex; flex-direction: column; gap: 10px;
-    max-height: 85dvh; overflow-y: auto;
+    border-radius: 20px 20px 0 0; padding: 16px 16px 22px;
+    display: flex; flex-direction: column; gap: 10px;
+    max-height: 85dvh; overflow-y: auto; border-top: 1px solid #3a3a40;
   }
-  .modal h3 { margin: 0; font-size: 17px; }
+  .modal h3 { margin: 0; font-size: 18px; }
   .row { display: flex; gap: 8px; }
   .row > * { flex: 1; }
+  .menu-item {
+    background: var(--surface-var); border: none; border-radius: 12px;
+    padding: 12px 14px; text-align: left; display: flex; flex-direction: column; gap: 2px;
+    color: var(--text); cursor: pointer;
+  }
+  .menu-item .t { font-size: 16px; font-weight: bold; }
+  .menu-item .s { font-size: 12px; color: var(--text-sub); }
+  .menu-item.highlight { border: 2px solid var(--primary); background: rgba(208,188,255,0.12); }
 
   /* Fullscreen Image */
   #imgViewer {
@@ -116,26 +179,31 @@
 
 <header>
   <h1>浅野便</h1>
-  <span style="font-size:12px;color:var(--text-sub)">Web版</span>
+  <span class="ver">v1.90</span>
   <div class="spacer"></div>
-  <button onclick="openMemoScreen()">メモ</button>
-  <button onclick="openSettingsScreen()">設定</button>
+  <button onclick="openMemoScreen()">✎ メモ</button>
+  <div class="spacer"></div>
+  <button class="icon-btn" onclick="reloadToThisWeek()" title="再読込">↻</button>
+  <button id="scaleBtn" class="scale-btn" onclick="resetScale()">×1.0</button>
 </header>
 
-<main id="tableWrap">
-  <table id="rotTable"></table>
+<main>
+  <div class="table-scroll" id="tableWrap">
+    <table id="rotTable"></table>
+  </div>
+  <div class="guide-box" id="guideBox">
+    <div class="blink-title">※まず<span class="blink">調整してください</span></div>
+    <div>コース名をタップで <span class="hl">メモ</span> を表示<br>（文字と画像を保持出来ます）</div>
+    <div>左上のコースをタップで <span class="hl">保存/復元</span></div>
+  </div>
 </main>
 
-<footer>
-  <button onclick="shiftOffset(-1)">▲ 上へずらす</button>
-  <button onclick="shiftOffset(1)">▼ 下へずらす</button>
-  <button class="primary" onclick="scrollToThisWeek()">今週へ</button>
-</footer>
+<footer id="footerBar"></footer>
 
 <!-- 汎用メモ画面 -->
 <div id="memoScreen" class="screen">
   <header>
-    <button onclick="closeMemoScreen()">← 戻る</button>
+    <button class="icon-btn" onclick="closeMemoScreen()">←</button>
     <h1>メモ</h1>
     <div class="spacer"></div>
     <button onclick="document.getElementById('memoImgInput').click()">画像</button>
@@ -151,20 +219,82 @@
 <!-- 設定画面 -->
 <div id="settingsScreen" class="screen">
   <header>
-    <button onclick="closeSettingsScreen()">← 戻る</button>
+    <button class="icon-btn" onclick="closeSettingsScreen()">←</button>
     <h1>設定</h1>
   </header>
   <div class="screen-body">
     <p style="font-size:13px;color:var(--text-sub);margin:0;">
       Android版から書き出したバックアップJSONをそのまま読み込めます。
     </p>
-    <button class="primary" onclick="exportBackup()">バックアップを保存 (JSON)</button>
-    <button onclick="document.getElementById('importInput').click()">バックアップを読込 (JSON)</button>
+    <button class="primary" style="padding:12px;" onclick="exportBackup()">バックアップを保存 (JSON)</button>
+    <button style="padding:12px;" onclick="document.getElementById('importInput').click()">バックアップを読込 (JSON)</button>
     <input id="importInput" type="file" accept="application/json,.json" hidden onchange="importBackupFile(event)">
-    <button class="danger" onclick="resetToDefault()">default_data.json で初期化</button>
-    <div style="font-size:12px;color:var(--text-sub);margin-top:8px;">
-      ※日付ヘッダーをタップで「週 / 日」表示切替、長押しで「その週の停止 / 解除」ができます。
+    <button class="danger" style="padding:12px;" onclick="resetToDefault()">初期データに戻す (default_data.json)</button>
+    <div style="font-size:13px;color:var(--text-sub);margin-top:8px;">
+      表示倍率調整：
+      <div class="row" style="margin-top:6px;">
+        <button onclick="changeScale(-0.1)">－ 小さく</button>
+        <button onclick="resetScale()">×1.0 リセット</button>
+        <button onclick="changeScale(0.1)">＋ 大きく</button>
+      </div>
     </div>
+  </div>
+</div>
+
+<!-- 操作メニューボトムシート -->
+<div id="menuModal" class="modal-bg" onclick="if(event.target===this) closeMenuModal()">
+  <div class="modal">
+    <h3>操作メニュー</h3>
+    <button class="menu-item highlight" onclick="setMode('initial_pos')">
+      <span class="t">★ 初期の位置調整（最初に確認）</span>
+      <span class="s">人名の基準位置を上下にずらします</span>
+    </button>
+    <button class="menu-item" onclick="setMode('swap')">
+      <span class="t">交代（臨時交代 / 代打交代 / 途中交代）</span>
+      <span class="s">特定の週や日の担当者を入れ替えます</span>
+    </button>
+    <button class="menu-item" onclick="setMode('week_day')">
+      <span class="t">週 / 日 表示の切り替え</span>
+      <span class="s">表の上にある日付枠をタップして切り替えます</span>
+    </button>
+    <button class="menu-item" onclick="setMode('stop')">
+      <span class="t">ローテーション停止（一週間）</span>
+      <span class="s">指定した週のローテーションを休みにします</span>
+    </button>
+    <button class="menu-item" onclick="setMode('fix')">
+      <span class="t">ローテーションの固定（コースと人）</span>
+      <span class="s">左のコース名をタップして固定／解除します</span>
+    </button>
+    <button class="menu-item" onclick="setMode('rename')">
+      <span class="t">名前を変更（コース名 / 名前）</span>
+      <span class="s">コース名や担当者名を編集します</span>
+    </button>
+    <button class="menu-item" onclick="setMode('count')">
+      <span class="t">コース数の増減</span>
+      <span class="s">最下部にコースと人を追加・削除します</span>
+    </button>
+    <button onclick="closeMenuModal()">閉じる</button>
+  </div>
+</div>
+
+<!-- コースメモ・編集ボトムシート -->
+<div id="jobModal" class="modal-bg" onclick="if(event.target===this) closeJobModal()">
+  <div class="modal">
+    <h3 id="jobModalTitle">コース</h3>
+    <div id="jobRoutesView" style="color:var(--primary);font-weight:bold;font-size:14px;"></div>
+    <div id="jobThumbs" class="thumbs"></div>
+    <textarea id="jobMemoEdit" rows="4" placeholder="コースのメモを入力"></textarea>
+    <input id="jobRoutesEdit" type="text" placeholder="高速利用区間（例: 美原～竜王）">
+    <div class="row">
+      <button onclick="document.getElementById('jobImgInput').click()">画像追加</button>
+      <button class="primary" onclick="saveJobMemo()">メモ保存</button>
+    </div>
+    <input id="jobImgInput" type="file" accept="image/*" multiple hidden onchange="handleJobImages(event)">
+    <div class="row">
+      <button onclick="renameJobPrompt()">名前変更</button>
+      <button onclick="toggleJobFixFromModal()">固定 / 解除</button>
+    </div>
+    <button onclick="closeJobModal()">閉じる</button>
   </div>
 </div>
 
@@ -205,75 +335,55 @@
 </div>
 
 <script>
-// Service Worker 登録
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
 }
 
-// =========================================================================
-// IndexedDB ヘルパー（画像込み大容量保存）
-// =========================================================================
-const DB_NAME = 'AsanoRotationWebDB';
-const STORE = 'appState';
+// IndexedDB
+const DB_NAME = 'AsanoRotationWebDB', STORE = 'appState';
 function openDB() {
-  return new Promise((resolve, reject) => {
+  return new Promise((res, rej) => {
     const req = indexedDB.open(DB_NAME, 1);
     req.onupgradeneeded = () => req.result.createObjectStore(STORE);
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
+    req.onsuccess = () => res(req.result);
+    req.onerror = () => rej(req.error);
   });
 }
-async function idbGet(key) {
+async function idbGet(k) {
   const db = await openDB();
   return new Promise((res, rej) => {
-    const tx = db.transaction(STORE, 'readonly');
-    const r = tx.objectStore(STORE).get(key);
+    const r = db.transaction(STORE, 'readonly').objectStore(STORE).get(k);
     r.onsuccess = () => res(r.result);
     r.onerror = () => rej(r.error);
   });
 }
-async function idbSet(key, val) {
+async function idbSet(k, v) {
   const db = await openDB();
   return new Promise((res, rej) => {
     const tx = db.transaction(STORE, 'readwrite');
-    tx.objectStore(STORE).put(val, key);
+    tx.objectStore(STORE).put(v, k);
     tx.oncomplete = () => res();
     tx.onerror = () => rej(tx.error);
   });
 }
 
-// =========================================================================
-// アプリ状態
-// =========================================================================
+// State
 let state = {
-  jobs: [
-    { id: 1, name: 'コース１', memo: '', sortOrder: 0, fixedPersonId: null, highwayRoutes: '', imagesBase64: [] },
-    { id: 2, name: 'コース２', memo: '', sortOrder: 1, fixedPersonId: null, highwayRoutes: '', imagesBase64: [] },
-    { id: 3, name: 'コース３', memo: '', sortOrder: 2, fixedPersonId: null, highwayRoutes: '', imagesBase64: [] }
-  ],
-  people: [
-    { id: 1, name: '担当者１', memo: '', sortOrder: 0, imagesBase64: [] },
-    { id: 2, name: '担当者２', memo: '', sortOrder: 1, imagesBase64: [] },
-    { id: 3, name: '担当者３', memo: '', sortOrder: 2, imagesBase64: [] }
-  ],
-  stoppedDates: [],
-  tempAssignments: [],
-  settings: { globalOffset: 0, baseDate: '2024-04-07' },
-  generalMemo: '',
-  generalMemoImagesBase64: []
+  jobs: [], people: [], stoppedDates: [], tempAssignments: [],
+  settings: { globalOffset: 0, baseDate: '2024-04-07', tableScale: 1.0, videoChecked: false },
+  generalMemo: '', generalMemoImagesBase64: []
 };
 let expandedWeeks = new Set();
+let activeMode = null;
+let swapSubMode = 'temp';
+let swapSource = null;
 let activeCell = null;
-let viewingImgIdx = -1;
+let activeJobId = null;
+let viewingTarget = null; // { type: 'general'|'job', id?, idx }
 
-// =========================================================================
-// 日付・ローテーション計算（RotationLogic 移植）
-// =========================================================================
+// Date & RotationLogic
 function fmtDate(d) {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 }
 function parseDate(s) {
   const [y, m, d] = s.split('-').map(Number);
@@ -289,12 +399,9 @@ function addDays(d, n) {
   r.setDate(r.getDate() + n);
   return r;
 }
-function weeksBetween(a, b) {
-  return Math.round((b - a) / (7 * 86400000));
-}
-function mod(n, m) {
-  return ((n % m) + m) % m;
-}
+function weeksBetween(a, b) { return Math.round((b - a) / (7 * 86400000)); }
+function mod(n, m) { return ((n % m) + m) % m; }
+
 function calculateOffset(targetDate, baseDateStr, stoppedSet, manualOffset) {
   const baseSun = prevSunday(parseDate(baseDateStr || '2024-04-07'));
   const targetSun = prevSunday(targetDate);
@@ -302,16 +409,10 @@ function calculateOffset(targetDate, baseDateStr, stoppedSet, manualOffset) {
   let stopCount = 0;
   if (targetSun >= baseSun) {
     let d = addDays(baseSun, 7);
-    while (d <= targetSun) {
-      if (stoppedSet.has(fmtDate(d))) stopCount++;
-      d = addDays(d, 7);
-    }
+    while (d <= targetSun) { if (stoppedSet.has(fmtDate(d))) stopCount++; d = addDays(d, 7); }
   } else {
     let d = addDays(targetSun, 7);
-    while (d <= baseSun) {
-      if (stoppedSet.has(fmtDate(d))) stopCount--;
-      d = addDays(d, 7);
-    }
+    while (d <= baseSun) { if (stoppedSet.has(fmtDate(d))) stopCount--; d = addDays(d, 7); }
   }
   return rawWeeks - stopCount + (manualOffset || 0);
 }
@@ -319,23 +420,21 @@ function generateRotatedList(jobs, people, offset) {
   if (!jobs.length || !people.length) return [];
   const res = new Array(jobs.length).fill(null);
   const fixedIds = new Set(jobs.map(j => j.fixedPersonId).filter(x => x != null));
-  jobs.forEach((j, i) => {
-    if (j.fixedPersonId != null) res[i] = people.find(p => p.id === j.fixedPersonId) || null;
-  });
+  jobs.forEach((j, i) => { if (j.fixedPersonId != null) res[i] = people.find(p => p.id === j.fixedPersonId) || null; });
   const rotP = people.filter(p => !fixedIds.has(p.id));
   const rotIdxs = jobs.map((j, i) => j.fixedPersonId == null ? i : -1).filter(i => i >= 0);
   if (rotP.length && rotIdxs.length) {
-    rotIdxs.forEach((idx, i) => {
-      res[idx] = rotP[mod(i - offset, rotP.length)];
-    });
+    rotIdxs.forEach((idx, i) => { res[idx] = rotP[mod(i - offset, rotP.length)]; });
   }
   return res;
 }
 
-// =========================================================================
-// テーブル描画
-// =========================================================================
+// Render Table
 function renderTable() {
+  const scale = state.settings.tableScale || 1.0;
+  document.documentElement.style.setProperty('--scale', scale);
+  document.getElementById('scaleBtn').textContent = `×${scale.toFixed(1)}`;
+
   const table = document.getElementById('rotTable');
   const today = new Date();
   const thisSun = prevSunday(today);
@@ -356,12 +455,11 @@ function renderTable() {
       cols.push({ date: sun, weekIdx: w, isSummary: true });
     }
   }
-
   const dayNames = ['日','月','火','水','木','金','土'];
   const todayStr = fmtDate(today);
 
-  let html = '<thead><tr><th class="sticky-col">コース</th>';
-  for (const c of cols) {
+  let html = '<thead><tr><th class="sticky-col" onclick="openSettingsScreen()">コース</th>';
+  cols.forEach((c, cIdx) => {
     const sun = prevSunday(c.date);
     const sunStr = fmtDate(sun);
     const isStopped = stoppedSet.has(sunStr);
@@ -376,8 +474,8 @@ function renderTable() {
     const label = c.isSummary
       ? (isStopped ? `${c.date.getMonth()+1}/${c.date.getDate()}<br>停止` : `${c.date.getMonth()+1}/${c.date.getDate()}<br>(日)~`)
       : `${c.date.getDate()}<br>(${dayNames[c.date.getDay()]})`;
-    html += `<th class="${cls}" data-sun="${sunStr}" onclick="toggleWeek('${sunStr}')" oncontextmenu="toggleStop('${sunStr}');return false;">${label}</th>`;
-  }
+    html += `<th class="${cls}" onclick="onHeaderClick('${sunStr}')" oncontextmenu="toggleStop('${sunStr}');return false;">${label}</th>`;
+  });
   html += '</tr></thead><tbody>';
 
   const jobs = [...state.jobs].sort((a,b) => (a.sortOrder||0)-(b.sortOrder||0));
@@ -385,8 +483,9 @@ function renderTable() {
 
   jobs.forEach((job, rIdx) => {
     const isFixed = job.fixedPersonId != null;
-    html += `<tr><td class="sticky-col ${isFixed ? 'fixed-cell' : ''}">${job.name}</td>`;
-    for (const c of cols) {
+    const jobTargetCls = (activeMode === 'fix' || activeMode === 'rename') ? 'target-mode' : '';
+    html += `<tr><td class="sticky-col ${isFixed ? 'fixed-cell' : ''} ${jobTargetCls}" onclick="onJobClick(${job.id}, ${rIdx})">${job.name}</td>`;
+    cols.forEach((c, cIdx) => {
       const sun = prevSunday(c.date);
       const sunStr = fmtDate(sun);
       const dStr = fmtDate(c.date);
@@ -413,7 +512,9 @@ function renderTable() {
         if (dailyEnt) extraCls += ' temp-daily';
         else if (weekEnt) extraCls += ' temp-weekly';
       }
-
+      if (swapSource && swapSource.dStr === dStr && swapSource.rIdx === rIdx) {
+        extraCls += ' swap-selected';
+      }
       const isBoundary = c.isSummary || c.date.getDay() === 6;
       const cls = [
         c.weekIdx === 0 ? 'this-week' : '',
@@ -422,159 +523,327 @@ function renderTable() {
         isBoundary ? 'boundary' : '',
         extraCls
       ].join(' ');
-      html += `<td class="${cls}" onclick="openCellModal('${dStr}', ${job.id}, ${c.isSummary})">${text}</td>`;
-    }
+      html += `<td class="${cls}" onclick="onCellClick('${dStr}', ${job.id}, ${rIdx}, ${c.isSummary})">${text}</td>`;
+    });
     html += '</tr>';
   });
-
   html += '</tbody>';
   table.innerHTML = html;
 }
 
-function scrollToThisWeek() {
-  const th = document.querySelector('thead th.this-week');
-  if (th) {
-    const wrap = document.getElementById('tableWrap');
-    wrap.scrollLeft = Math.max(0, th.offsetLeft - 80);
+// Render Footer based on activeMode
+function renderFooter() {
+  const f = document.getElementById('footerBar');
+  if (activeMode === 'initial_pos') {
+    f.innerHTML = `<div class="control-bar">
+      <div class="row"><strong style="color:var(--primary)">初期の位置調整</strong><button class="primary" style="flex:0" onclick="setMode(null)">完了</button></div>
+      <div class="row">
+        <button onclick="shiftOffset(-1)">▲ 上へずらす</button>
+        <button onclick="shiftOffset(1)">▼ 下へずらす</button>
+      </div></div>`;
+  } else if (activeMode === 'swap') {
+    f.innerHTML = `<div class="control-bar">
+      <div class="row"><strong style="color:var(--primary)">交代モード</strong><button class="primary" style="flex:0" onclick="setMode(null)">完了</button></div>
+      <div class="row">
+        <button class="${swapSubMode==='temp'?'primary':''}" onclick="swapSubMode='temp';swapSource=null;renderFooter();renderTable();">臨時交代</button>
+        <button class="${swapSubMode==='sub'?'primary':''}" onclick="swapSubMode='sub';swapSource=null;renderFooter();renderTable();">代打交代</button>
+        <button class="${swapSubMode==='split'?'primary':''}" onclick="swapSubMode='split';swapSource=null;renderFooter();renderTable();">途中交代</button>
+      </div></div>`;
+  } else if (activeMode === 'count') {
+    f.innerHTML = `<div class="control-bar">
+      <div class="row"><strong style="color:var(--primary)">コース数の増減（${state.jobs.length}件）</strong><button class="primary" style="flex:0" onclick="setMode(null)">完了</button></div>
+      <div class="row">
+        <button class="danger" onclick="removeLastRow()">－ 最終行を削除</button>
+        <button onclick="addRow()">＋ 最下部に追加</button>
+      </div></div>`;
+  } else if (activeMode) {
+    const msgs = {
+      week_day: '上の日付枠をタップして週/日表示を切り替えます',
+      stop: '上の日付枠をタップして停止／解除を切り替えます',
+      fix: '左端のコース名をタップして固定／解除します',
+      rename: '左端のコース名をタップして名前を変更します'
+    };
+    f.innerHTML = `<div class="control-bar">
+      <div class="row"><strong style="color:var(--primary)">${msgs[activeMode] || ''}</strong><button class="primary" style="flex:0" onclick="setMode(null)">完了</button></div>
+    </div>`;
+  } else {
+    const vc = !!state.settings.videoChecked;
+    f.innerHTML = `
+      <div class="footer-top">
+        <a class="video-btn" href="https://jiko0.de-learning.jp/user/home" target="_blank" rel="noopener">▶ 動画</a>
+        <label class="check-wrap ${vc ? '' : 'unchecked'}">
+          <input type="checkbox" ${vc ? 'checked' : ''} onchange="toggleVideoCheck()">
+          <span class="${vc ? '' : 'blink'}">${vc ? '視聴済' : '未視聴'}</span>
+        </label>
+      </div>
+      <button class="menu-main-btn" onclick="openMenuModal()">≡ 操作一覧</button>`;
   }
 }
 
-function toggleWeek(sunStr) {
-  if (expandedWeeks.has(sunStr)) expandedWeeks.delete(sunStr);
-  else expandedWeeks.add(sunStr);
+function setMode(m) {
+  activeMode = m;
+  swapSource = null;
+  closeMenuModal();
+  renderFooter();
   renderTable();
 }
+function openMenuModal() { document.getElementById('menuModal').classList.add('active'); }
+function closeMenuModal() { document.getElementById('menuModal').classList.remove('active'); }
+
+function scrollToThisWeek() {
+  const th = document.querySelector('thead th.this-week');
+  if (th) document.getElementById('tableWrap').scrollLeft = Math.max(0, th.offsetLeft - 72);
+}
+function reloadToThisWeek() {
+  expandedWeeks.clear();
+  renderTable();
+  scrollToThisWeek();
+}
+
+function onHeaderClick(sunStr) {
+  if (activeMode === 'stop') toggleStop(sunStr);
+  else {
+    if (expandedWeeks.has(sunStr)) expandedWeeks.delete(sunStr);
+    else expandedWeeks.add(sunStr);
+    renderTable();
+  }
+}
 async function toggleStop(sunStr) {
-  const idx = state.stoppedDates.indexOf(sunStr);
-  if (idx >= 0) state.stoppedDates.splice(idx, 1);
+  const i = state.stoppedDates.indexOf(sunStr);
+  if (i >= 0) state.stoppedDates.splice(i, 1);
   else state.stoppedDates.push(sunStr);
   await persist();
   renderTable();
 }
-async function shiftOffset(delta) {
-  state.settings.globalOffset = (state.settings.globalOffset || 0) + delta;
+async function shiftOffset(d) {
+  state.settings.globalOffset = (state.settings.globalOffset || 0) + d;
+  await persist();
+  renderTable();
+}
+async function toggleVideoCheck() {
+  state.settings.videoChecked = !state.settings.videoChecked;
+  await persist();
+  renderFooter();
+}
+async function changeScale(d) {
+  state.settings.tableScale = Math.min(1.3, Math.max(0.5, Number(((state.settings.tableScale || 1) + d).toFixed(1))));
+  await persist();
+  renderTable();
+}
+async function resetScale() {
+  state.settings.tableScale = 1.0;
   await persist();
   renderTable();
 }
 
-// =========================================================================
-// 交代モーダル
-// =========================================================================
-function openCellModal(dateStr, jobId, isWeekly) {
+// Row click / Job Modal
+function onJobClick(jobId, rIdx) {
+  if (activeMode === 'fix') { toggleJobFix(jobId); return; }
+  if (activeMode === 'rename') { renameJobPrompt(jobId); return; }
+  activeJobId = jobId;
   const job = state.jobs.find(j => j.id === jobId);
-  activeCell = { dateStr, jobId, isWeekly };
-  document.getElementById('cellModalTitle').textContent =
-    `${isWeekly ? '一週間すべて' : dateStr} - ${job ? job.name : ''}`;
+  if (!job) return;
+  document.getElementById('jobModalTitle').textContent = job.name;
+  document.getElementById('jobMemoEdit').value = job.memo || '';
+  document.getElementById('jobRoutesEdit').value = job.highwayRoutes || '';
+  document.getElementById('jobRoutesView').textContent = job.highwayRoutes || '';
+  renderJobThumbs();
+  document.getElementById('jobModal').classList.add('active');
+}
+function closeJobModal() { document.getElementById('jobModal').classList.remove('active'); activeJobId = null; }
+function renderJobThumbs() {
+  const job = state.jobs.find(j => j.id === activeJobId);
+  const imgs = job?.imagesBase64 || [];
+  document.getElementById('jobThumbs').innerHTML = imgs.map((b64, i) =>
+    `<img src="data:image/jpeg;base64,${b64}" onclick="openImgViewer('job', ${activeJobId}, ${i})">`
+  ).join('');
+}
+async function saveJobMemo() {
+  const job = state.jobs.find(j => j.id === activeJobId);
+  if (!job) return;
+  job.memo = document.getElementById('jobMemoEdit').value;
+  job.highwayRoutes = document.getElementById('jobRoutesEdit').value;
+  await persist();
+  closeJobModal();
+}
+function handleJobImages(e) {
+  const job = state.jobs.find(j => j.id === activeJobId);
+  if (!job) return;
+  Array.from(e.target.files || []).forEach(file => {
+    const r = new FileReader();
+    r.onload = async () => {
+      if (!job.imagesBase64) job.imagesBase64 = [];
+      job.imagesBase64.push(String(r.result).split(',')[1]);
+      await persist();
+      renderJobThumbs();
+    };
+    r.readAsDataURL(file);
+  });
+  e.target.value = '';
+}
+async function renameJobPrompt(jobId = activeJobId) {
+  const job = state.jobs.find(j => j.id === jobId);
+  if (!job) return;
+  const n = prompt('コース名を入力', job.name);
+  if (n && n.trim()) { job.name = n.trim(); await persist(); renderTable(); if (activeJobId) document.getElementById('jobModalTitle').textContent = job.name; }
+}
+async function toggleJobFixFromModal() { if (activeJobId) { await toggleJobFix(activeJobId); closeJobModal(); } }
+async function toggleJobFix(jobId) {
+  const job = state.jobs.find(j => j.id === jobId);
+  if (!job) return;
+  if (job.fixedPersonId != null) job.fixedPersonId = null;
+  else {
+    const jobs = [...state.jobs].sort((a,b)=>(a.sortOrder||0)-(b.sortOrder||0));
+    const people = [...state.people].sort((a,b)=>(a.sortOrder||0)-(b.sortOrder||0));
+    const off = calculateOffset(prevSunday(new Date()), state.settings.baseDate, new Set(state.stoppedDates), state.settings.globalOffset);
+    const rot = generateRotatedList(jobs, people, off);
+    const idx = jobs.findIndex(j => j.id === jobId);
+    const p = rot[idx];
+    if (p) { jobs.forEach(j => { if (j.fixedPersonId === p.id) j.fixedPersonId = null; }); job.fixedPersonId = p.id; }
+  }
+  await persist();
+  renderTable();
+}
+
+// Cell click (Swap / Sub / Split)
+async function onCellClick(dStr, jobId, rIdx, isWeekly) {
+  if (activeMode === 'swap' && swapSubMode === 'temp') {
+    if (!swapSource || swapSource.dStr !== dStr) { swapSource = { dStr, jobId, rIdx, isWeekly }; renderTable(); return; }
+    if (swapSource.rIdx === rIdx) { swapSource = null; renderTable(); return; }
+    await swapTwo(dStr, swapSource.rIdx, rIdx, isWeekly);
+    swapSource = null;
+    renderTable();
+    return;
+  }
+  activeCell = { dateStr: dStr, jobId, isWeekly };
+  const job = state.jobs.find(j => j.id === jobId);
+  document.getElementById('cellModalTitle').textContent = `${isWeekly ? '一週間すべて' : dStr} - ${job ? job.name : ''}`;
   document.getElementById('subName').value = '';
   document.getElementById('splitFirst').value = '';
   document.getElementById('splitSecond').value = '';
-  setSwapTab('sub');
+  setSwapTab(activeMode === 'swap' && swapSubMode === 'split' ? 'split' : 'sub');
   document.getElementById('cellModal').classList.add('active');
 }
-function closeCellModal() {
-  document.getElementById('cellModal').classList.remove('active');
-  activeCell = null;
+async function swapTwo(dStr, fromIdx, toIdx, isWeekly) {
+  const jobs = [...state.jobs].sort((a,b)=>(a.sortOrder||0)-(b.sortOrder||0));
+  const people = [...state.people].sort((a,b)=>(a.sortOrder||0)-(b.sortOrder||0));
+  const sunStr = fmtDate(prevSunday(parseDate(dStr)));
+  const off = calculateOffset(parseDate(sunStr), state.settings.baseDate, new Set(state.stoppedDates), state.settings.globalOffset);
+  const baseList = generateRotatedList(jobs, people, off);
+  const key = isWeekly ? `W_${sunStr}` : dStr;
+  const getOcc = idx => {
+    const j = jobs[idx];
+    const t = state.tempAssignments.find(x => x.date === key && x.jobId === j.id);
+    if (t && !t.isUnassigned && !t.customName) return people.find(p => p.id === t.personId);
+    return baseList[idx];
+  };
+  const pFrom = getOcc(fromIdx), pTo = getOcc(toIdx);
+  if (!pFrom || !pTo) return;
+  const setOne = (j, p) => {
+    state.tempAssignments = state.tempAssignments.filter(x => !(x.date === key && x.jobId === j.id));
+    state.tempAssignments.push({ date: key, jobId: j.id, personId: p.id, customName: null, isUnassigned: false });
+  };
+  setOne(jobs[fromIdx], pTo);
+  setOne(jobs[toIdx], pFrom);
+  await persist();
 }
+function closeCellModal() { document.getElementById('cellModal').classList.remove('active'); activeCell = null; }
 function setSwapTab(tab) {
   document.getElementById('subArea').style.display = tab === 'sub' ? 'block' : 'none';
   document.getElementById('splitArea').style.display = tab === 'split' ? 'block' : 'none';
   document.getElementById('tabSub').className = tab === 'sub' ? 'primary' : '';
   document.getElementById('tabSplit').className = tab === 'split' ? 'primary' : '';
 }
-function targetKey() {
-  return activeCell.isWeekly ? `W_${fmtDate(prevSunday(parseDate(activeCell.dateStr)))}` : activeCell.dateStr;
-}
+function targetKey() { return activeCell.isWeekly ? `W_${fmtDate(prevSunday(parseDate(activeCell.dateStr)))}` : activeCell.dateStr; }
 async function upsertTemp(entry) {
-  const key = entry.date;
-  state.tempAssignments = state.tempAssignments.filter(t => !(t.date === key && t.jobId === entry.jobId));
+  state.tempAssignments = state.tempAssignments.filter(t => !(t.date === entry.date && t.jobId === entry.jobId));
   state.tempAssignments.push(entry);
-  await persist();
-  renderTable();
-  closeCellModal();
+  await persist(); renderTable(); closeCellModal();
 }
-function applySub() {
-  const name = document.getElementById('subName').value.trim();
-  if (!name) return;
-  upsertTemp({ date: targetKey(), jobId: activeCell.jobId, personId: 0, customName: name, isUnassigned: false });
-}
+function applySub() { const n = document.getElementById('subName').value.trim(); if (n) upsertTemp({ date: targetKey(), jobId: activeCell.jobId, personId: 0, customName: n, isUnassigned: false }); }
 function applySplit() {
-  const f = document.getElementById('splitFirst').value.trim();
-  const s = document.getElementById('splitSecond').value.trim();
-  if (!f || !s) return;
-  upsertTemp({ date: targetKey(), jobId: activeCell.jobId, personId: 0, customName: `SPLIT:${f}|${s}`, isUnassigned: false });
+  const f = document.getElementById('splitFirst').value.trim(), s = document.getElementById('splitSecond').value.trim();
+  if (f && s) upsertTemp({ date: targetKey(), jobId: activeCell.jobId, personId: 0, customName: `SPLIT:${f}|${s}`, isUnassigned: false });
 }
-function applyUnassigned() {
-  upsertTemp({ date: targetKey(), jobId: activeCell.jobId, personId: 0, customName: null, isUnassigned: true });
-}
+function applyUnassigned() { upsertTemp({ date: targetKey(), jobId: activeCell.jobId, personId: 0, customName: null, isUnassigned: true }); }
 async function clearTemp() {
-  const key = targetKey();
-  state.tempAssignments = state.tempAssignments.filter(t => !(t.date === key && t.jobId === activeCell.jobId));
-  await persist();
-  renderTable();
-  closeCellModal();
+  const k = targetKey();
+  state.tempAssignments = state.tempAssignments.filter(t => !(t.date === k && t.jobId === activeCell.jobId));
+  await persist(); renderTable(); closeCellModal();
 }
 
-// =========================================================================
-// 汎用メモ画面（画像対応）
-// =========================================================================
+// Add / Remove Row
+async function addRow() {
+  const maxJ = state.jobs.reduce((m, j) => Math.max(m, j.id || 0), 0) + 1;
+  const maxP = state.people.reduce((m, p) => Math.max(m, p.id || 0), 0) + 1;
+  state.jobs.push({ id: maxJ, name: `コース${state.jobs.length+1}`, memo: '', sortOrder: state.jobs.length, fixedPersonId: null, highwayRoutes: '', imagesBase64: [] });
+  state.people.push({ id: maxP, name: `担当${state.people.length+1}`, memo: '', sortOrder: state.people.length, imagesBase64: [] });
+  await persist(); renderFooter(); renderTable();
+}
+async function removeLastRow() {
+  if (state.jobs.length <= 1) return;
+  if (!confirm('最終行のコースと人を削除しますか？')) return;
+  state.jobs.pop(); state.people.pop();
+  await persist(); renderFooter(); renderTable();
+}
+
+// General Memo
 function openMemoScreen() {
   document.getElementById('memoTextarea').value = state.generalMemo || '';
   renderMemoThumbs();
   document.getElementById('memoScreen').classList.add('active');
 }
-function closeMemoScreen() {
-  document.getElementById('memoScreen').classList.remove('active');
-}
+function closeMemoScreen() { document.getElementById('memoScreen').classList.remove('active'); }
 function renderMemoThumbs() {
-  const wrap = document.getElementById('memoThumbs');
   const imgs = state.generalMemoImagesBase64 || [];
-  wrap.innerHTML = imgs.map((b64, i) =>
-    `<img src="data:image/jpeg;base64,${b64}" onclick="openImgViewer(${i})">`
+  document.getElementById('memoThumbs').innerHTML = imgs.map((b64, i) =>
+    `<img src="data:image/jpeg;base64,${b64}" onclick="openImgViewer('general', 0, ${i})">`
   ).join('');
 }
 async function saveGeneralMemo() {
   state.generalMemo = document.getElementById('memoTextarea').value;
-  await persist();
-  closeMemoScreen();
+  await persist(); closeMemoScreen();
 }
 function handleMemoImages(e) {
-  const files = Array.from(e.target.files || []);
-  files.forEach(file => {
-    const reader = new FileReader();
-    reader.onload = async () => {
-      const b64 = String(reader.result).split(',')[1];
+  Array.from(e.target.files || []).forEach(file => {
+    const r = new FileReader();
+    r.onload = async () => {
       if (!state.generalMemoImagesBase64) state.generalMemoImagesBase64 = [];
-      state.generalMemoImagesBase64.push(b64);
-      await persist();
-      renderMemoThumbs();
+      state.generalMemoImagesBase64.push(String(r.result).split(',')[1]);
+      await persist(); renderMemoThumbs();
     };
-    reader.readAsDataURL(file);
+    r.readAsDataURL(file);
   });
   e.target.value = '';
 }
-function openImgViewer(idx) {
-  viewingImgIdx = idx;
-  document.getElementById('imgViewerImg').src = `data:image/jpeg;base64,${state.generalMemoImagesBase64[idx]}`;
+
+// Image Viewer
+function openImgViewer(type, id, idx) {
+  viewingTarget = { type, id, idx };
+  const b64 = type === 'general'
+    ? state.generalMemoImagesBase64[idx]
+    : state.jobs.find(j => j.id === id)?.imagesBase64[idx];
+  if (!b64) return;
+  document.getElementById('imgViewerImg').src = `data:image/jpeg;base64,${b64}`;
   document.getElementById('imgViewer').classList.add('active');
 }
-function closeImgViewer() {
-  document.getElementById('imgViewer').classList.remove('active');
-  viewingImgIdx = -1;
-}
+function closeImgViewer() { document.getElementById('imgViewer').classList.remove('active'); viewingTarget = null; }
 async function deleteViewingImage() {
-  if (viewingImgIdx < 0) return;
-  state.generalMemoImagesBase64.splice(viewingImgIdx, 1);
-  await persist();
-  renderMemoThumbs();
-  closeImgViewer();
+  if (!viewingTarget) return;
+  if (viewingTarget.type === 'general') {
+    state.generalMemoImagesBase64.splice(viewingTarget.idx, 1);
+    renderMemoThumbs();
+  } else {
+    const job = state.jobs.find(j => j.id === viewingTarget.id);
+    if (job) job.imagesBase64.splice(viewingTarget.idx, 1);
+    renderJobThumbs();
+  }
+  await persist(); closeImgViewer();
 }
 
-// =========================================================================
-// 設定・バックアップ入出力
-// =========================================================================
+// Settings / Backup
 function openSettingsScreen() { document.getElementById('settingsScreen').classList.add('active'); }
 function closeSettingsScreen() { document.getElementById('settingsScreen').classList.remove('active'); }
-
 function exportBackup() {
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
@@ -583,24 +852,16 @@ function exportBackup() {
   a.click();
 }
 function importBackupFile(e) {
-  const file = e.target.files?.[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = async () => {
+  const file = e.target.files?.[0]; if (!file) return;
+  const r = new FileReader();
+  r.onload = async () => {
     try {
-      const json = JSON.parse(reader.result);
-      applyImportedJson(json);
-      await persist();
-      renderTable();
-      scrollToThisWeek();
-      closeSettingsScreen();
+      applyImportedJson(JSON.parse(r.result));
+      await persist(); renderFooter(); renderTable(); scrollToThisWeek(); closeSettingsScreen();
       alert('読み込みました');
-    } catch {
-      alert('JSONの読み込みに失敗しました');
-    }
+    } catch { alert('JSONの読み込みに失敗しました'); }
   };
-  reader.readAsText(file, 'utf-8');
-  e.target.value = '';
+  r.readAsText(file, 'utf-8'); e.target.value = '';
 }
 function applyImportedJson(json) {
   state = {
@@ -608,7 +869,7 @@ function applyImportedJson(json) {
     people: json.people || [],
     stoppedDates: json.stoppedDates || [],
     tempAssignments: json.tempAssignments || [],
-    settings: json.settings || { globalOffset: 0, baseDate: '2024-04-07' },
+    settings: Object.assign({ globalOffset: 0, baseDate: '2024-04-07', tableScale: 1.0, videoChecked: false }, json.settings || {}),
     generalMemo: json.generalMemo || '',
     generalMemoImagesBase64: json.generalMemoImagesBase64 || []
   };
@@ -617,36 +878,24 @@ async function resetToDefault() {
   try {
     const res = await fetch('./default_data.json');
     if (!res.ok) throw new Error();
-    const json = await res.json();
-    applyImportedJson(json);
-    await persist();
-    renderTable();
-    scrollToThisWeek();
-    closeSettingsScreen();
-    alert('default_data.json から初期化しました');
-  } catch {
-    alert('default_data.json が見つかりません');
-  }
+    applyImportedJson(await res.json());
+    await persist(); renderFooter(); renderTable(); scrollToThisWeek(); closeSettingsScreen();
+    alert('初期データに戻しました');
+  } catch { alert('default_data.json が見つかりません'); }
 }
+async function persist() { await idbSet('main', state); }
 
-async function persist() {
-  await idbSet('main', state);
-}
-
-// 起動処理
+// Boot
 (async () => {
   const saved = await idbGet('main');
-  if (saved) {
-    state = saved;
-  } else {
+  if (saved) state = saved;
+  else {
     try {
       const res = await fetch('./default_data.json');
-      if (res.ok) {
-        applyImportedJson(await res.json());
-        await persist();
-      }
+      if (res.ok) { applyImportedJson(await res.json()); await persist(); }
     } catch {}
   }
+  renderFooter();
   renderTable();
   scrollToThisWeek();
 })();
