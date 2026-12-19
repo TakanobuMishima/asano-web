@@ -906,6 +906,28 @@ function exportBackup() {
   a.download = `浅野便_web_${fmtDate(new Date())}.json`;
   a.click();
 }
+async function shareBackup() {
+  const fileName = `浅野便_web_${fmtDate(new Date())}.json`;
+  const jsonStr = JSON.stringify(state, null, 2);
+  const blob = new Blob([jsonStr], { type: 'application/json' });
+  const file = new File([blob], fileName, { type: 'application/json' });
+
+  // スマホの「共有シート（LINE等）」にファイルを直接渡せるか判定
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({
+        title: '浅野便 バックアップ',
+        files: [file]
+      });
+    } catch (err) {
+      // ユーザーが共有をキャンセルした場合は何もしない
+    }
+  } else {
+    // 非対応のブラウザやPCの場合は、通常の保存（ダウンロード）に切り替える
+    alert('このブラウザはファイル直接共有に非対応のため、保存（ダウンロード）します。');
+    exportBackup();
+  }
+}
 function importBackupFile(e) {
   const file = e.target.files?.[0]; if (!file) return;
   const r = new FileReader();
