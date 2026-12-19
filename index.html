@@ -927,8 +927,17 @@ async function swapTwo(dStr, fromIdx, toIdx, isWeekly) {
   };
   const pFrom = getOcc(fromIdx), pTo = getOcc(toIdx);
   if (!pFrom || !pTo) return;
-  const setOne = (j, p) => {
+  const setOne = (idx, j, p) => {
     state.tempAssignments = state.tempAssignments.filter(x => !(x.date === key && x.jobId === j.id));
+    // 元の担当者と同じに戻った場合は、臨時交代データを追加せず削除したままにする
+    const fallbackP = isWeekly
+      ? baseList[idx]
+      : (() => {
+          const wEnt = state.tempAssignments.find(x => x.date === `W_${sunStr}` && x.jobId === j.id);
+          if (wEnt && !wEnt.isUnassigned && !wEnt.customName) return people.find(x => x.id === wEnt.personId);
+          return baseList[idx];
+        })();
+    if (fallbackP && fallbackP.id === p.id) return;
     state.tempAssignments.push({ date: key, jobId: j.id, personId: p.id, customName: null, isUnassigned: false });
   };
   setOne(jobs[fromIdx], pTo);
