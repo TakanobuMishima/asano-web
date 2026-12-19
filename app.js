@@ -225,14 +225,23 @@ function renderTable() {
    ========================================================================= */
 function renderFooter() {
   const f = document.getElementById('footerBar');
+  const doneBtn = `<button class="primary" style="flex:0;flex-shrink:0;white-space:nowrap;" onclick="setMode(null)">完了</button>`;
+
   if (activeMode === 'initial_pos') {
     f.innerHTML = `<div class="control-bar">
-      <div class="row"><strong style="color:var(--primary)">初期の位置調整</strong><button class="primary" style="flex:0" onclick="setMode(null)">完了</button></div>
+      <div class="row">
+        <strong style="color:var(--primary)">初期の位置調整</strong>
+        ${doneBtn}
+      </div>
       <div class="row">
         <button onclick="shiftOffset(-1)">▲ 上へずらす</button>
         <button onclick="shiftOffset(1)">▼ 下へずらす</button>
-      </div></div>`;
-   } else if (activeMode === 'swap') {
+      </div>
+      <div style="font-size:13px;color:var(--text-sub);text-align:center;line-height:1.4;padding-top:2px;">
+        人名の基準位置を上下にずらして、現在の担当に合わせてください
+      </div>
+    </div>`;
+  } else if (activeMode === 'swap') {
     const isDayView = expandedWeeks.size > 0;
     const scopeLabel = isDayView
       ? '【日表示】選んだ1日だけの交代'
@@ -245,7 +254,7 @@ function renderFooter() {
     f.innerHTML = `<div class="control-bar">
       <div class="row">
         <strong style="color:var(--primary)">交代モード</strong>
-        <button class="primary" style="flex:0;white-space:nowrap;" onclick="setMode(null)">完了</button>
+        ${doneBtn}
       </div>
       <div class="row">
         <button class="${swapSubMode==='temp'?'primary':''}" onclick="swapSubMode='temp';swapSource=null;renderFooter();renderTable();">臨時交代</button>
@@ -259,11 +268,18 @@ function renderFooter() {
     </div>`;
   } else if (activeMode === 'count') {
     f.innerHTML = `<div class="control-bar">
-      <div class="row"><strong style="color:var(--primary)">コース数の増減（${state.jobs.length}件）</strong><button class="primary" style="flex:0" onclick="setMode(null)">完了</button></div>
+      <div class="row">
+        <strong style="color:var(--primary)">コース数の増減（${state.jobs.length}件）</strong>
+        ${doneBtn}
+      </div>
       <div class="row">
         <button class="danger" onclick="removeLastRow()">－ 最終行を削除</button>
         <button onclick="addRow()">＋ 最下部に追加</button>
-      </div></div>`;
+      </div>
+      <div style="font-size:13px;color:var(--text-sub);text-align:center;line-height:1.4;padding-top:2px;">
+        表の最下部にコースと担当者を1行追加、または削除します
+      </div>
+    </div>`;
   } else if (activeMode) {
     const msgs = {
       week_day: '上の日付枠をタップして週/日表示を切り替えます',
@@ -272,7 +288,10 @@ function renderFooter() {
       rename: '左端のコース名をタップして名前を変更します'
     };
     f.innerHTML = `<div class="control-bar">
-      <div class="row"><strong style="color:var(--primary)">${msgs[activeMode] || ''}</strong><button class="primary" style="flex:0" onclick="setMode(null)">完了</button></div>
+      <div class="row">
+        <strong style="color:var(--primary);font-size:14px;line-height:1.35;">${msgs[activeMode] || ''}</strong>
+        ${doneBtn}
+      </div>
     </div>`;
   } else {
     const vc = !!state.settings.videoChecked;
