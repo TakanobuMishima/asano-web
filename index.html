@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>浅野便</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1976d2">
+<style>
+  :root {
+    --primary: #1976d2;
+    --primary-bg: #e3f2fd;
+    --error: #c62828;
+    --error-bg: #ffebee;
+    --surface: #ffffff;
+    --surface-var: #f5f5f5;
+    --border: #d0d7de;
+    --text: #1f2328;
+    --text-sub: #57606a;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+    background: var(--surface); color: var(--text);
+    display: flex; flex-direction: column; height: 100dvh; overflow: hidden;
+  }
+  /* Header */
+  header {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 12px; background: var(--surface-var); border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  header h1 { margin: 0; font-size: 18px; }
+  header .spacer { flex: 1; }
+  button {
+    font-family: inherit; font-size: 14px; font-weight: bold;
+    border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); padding: 6px 12px; cursor: pointer;
+  }
+  button.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  button.danger { background: var(--error); color: #fff; border-color: var(--error); }
+  button:active { opacity: 0.7; }
+
+  /* Main Table */
+  main { flex: 1; overflow: auto; position: relative; }
+  table { border-collapse: collapse; width: max-content; }
+  th, td {
+    border: 1px solid var(--border); text-align: center; vertical-align: middle;
+    min-width: 66px; height: 54px; padding: 2px; font-size: 15px; background: var(--surface);
+  }
+  th.sticky-col, td.sticky-col {
+    position: sticky; left: 0; z-index: 2; background: #f8f9fa; min-width: 72px; font-weight: bold;
+    border-right: 2px solid #888;
+  }
+  thead th {
+    position: sticky; top: 0; z-index: 3; background: #f0f4f8; height: 48px; font-size: 13px;
+    border-bottom: 2px solid #888; cursor: pointer;
+  }
+  thead th.sticky-col { z-index: 4; }
+  th.this-week, td.this-week { background: #eef3f8; }
+  th.stopped, td.stopped { background: var(--error-bg) !important; color: var(--error); }
+  th.today { background: var(--primary-bg) !important; border: 2px solid var(--primary); }
+  td.temp-weekly { background: #333; color: #fff; }
+  td.temp-daily { background: #fff3e0; border: 1.5px solid #ef6c00; }
+  td.fixed-cell { text-decoration: underline; }
+  td.split-cell { font-size: 11px; line-height: 1.2; }
+  td.boundary { border-right: 3px solid #666; }
+
+  /* Footer */
+  footer {
+    display: flex; gap: 8px; padding: 8px 12px;
+    background: var(--surface-var); border-top: 1px solid var(--border); flex-shrink: 0;
+  }
+  footer button { flex: 1; padding: 10px 6px; }
+
+  /* Views / Overlays */
+  .screen {
+    position: fixed; inset: 0; background: var(--surface); z-index: 20;
+    display: none; flex-direction: column;
+  }
+  .screen.active { display: flex; }
+  .screen-body { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  textarea, input[type="text"] {
+    width: 100%; font-family: inherit; font-size: 16px; padding: 10px;
+    border: 1px solid var(--border); border-radius: 8px;
+  }
+  .thumbs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+  .thumbs img { height: 96px; border-radius: 8px; border: 1px solid var(--border); object-fit: cover; cursor: pointer; }
+
+  /* Modal */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 50;
+    display: none; align-items: flex-end; justify-content: center;
+  }
+  .modal-bg.active { display: flex; }
+  .modal {
+    background: var(--surface); width: 100%; max-width: 480px;
+    border-radius: 16px 16px 0 0; padding: 16px; display: flex; flex-direction: column; gap: 10px;
+    max-height: 85dvh; overflow-y: auto;
+  }
+  .modal h3 { margin: 0; font-size: 17px; }
+  .row { display: flex; gap: 8px; }
+  .row > * { flex: 1; }
+
+  /* Fullscreen Image */
+  #imgViewer {
+    position: fixed; inset: 0; background: #000; z-index: 100;
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+  }
+  #imgViewer.active { display: flex; }
+  #imgViewer img { max-width: 100%; max-height: 85dvh; object-fit: contain; }
+  #imgViewer .bar { position: absolute; top: 12px; right: 12px; display: flex; gap: 8px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>浅野便</h1>
+  <span style="font-size:12px;color:var(--text-sub)">Web版</span>
+  <div class="spacer"></div>
+  <button onclick="openMemoScreen()">メモ</button>
+  <button onclick="openSettingsScreen()">設定</button>
+</header>
+
+<main id="tableWrap">
+  <table id="rotTable"></table>
+</main>
+
+<footer>
+  <button onclick="shiftOffset(-1)">▲ 上へずらす</button>
+  <button onclick="shiftOffset(1)">▼ 下へずらす</button>
+  <button class="primary" onclick="scrollToThisWeek()">今週へ</button>
+</footer>
+
+<!-- 汎用メモ画面 -->
+<div id="memoScreen" class="screen">
+  <header>
+    <button onclick="closeMemoScreen()">← 戻る</button>
+    <h1>メモ</h1>
+    <div class="spacer"></div>
+    <button onclick="document.getElementById('memoImgInput').click()">画像</button>
+    <button class="primary" onclick="saveGeneralMemo()">保存</button>
+    <input id="memoImgInput" type="file" accept="image/*" multiple hidden onchange="handleMemoImages(event)">
+  </header>
+  <div class="screen-body">
+    <div id="memoThumbs" class="thumbs"></div>
+    <textarea id="memoTextarea" style="flex:1;min-height:240px;" placeholder="車検・車両乗り換え・タイヤ交換・修理などの連絡事項を自由に入力できます"></textarea>
+  </div>
+</div>
+
+<!-- 設定画面 -->
+<div id="settingsScreen" class="screen">
+  <header>
+    <button onclick="closeSettingsScreen()">← 戻る</button>
+    <h1>設定</h1>
+  </header>
+  <div class="screen-body">
+    <p style="font-size:13px;color:var(--text-sub);margin:0;">
+      Android版から書き出したバックアップJSONをそのまま読み込めます。
+    </p>
+    <button class="primary" onclick="exportBackup()">バックアップを保存 (JSON)</button>
+    <button onclick="document.getElementById('importInput').click()">バックアップを読込 (JSON)</button>
+    <input id="importInput" type="file" accept="application/json,.json" hidden onchange="importBackupFile(event)">
+    <button class="danger" onclick="resetToDefault()">default_data.json で初期化</button>
+    <div style="font-size:12px;color:var(--text-sub);margin-top:8px;">
+      ※日付ヘッダーをタップで「週 / 日」表示切替、長押しで「その週の停止 / 解除」ができます。
+    </div>
+  </div>
+</div>
+
+<!-- 交代ボトムシート -->
+<div id="cellModal" class="modal-bg" onclick="if(event.target===this) closeCellModal()">
+  <div class="modal">
+    <h3 id="cellModalTitle">交代設定</h3>
+    <div class="row">
+      <button id="tabSub" class="primary" onclick="setSwapTab('sub')">代打交代（1人）</button>
+      <button id="tabSplit" onclick="setSwapTab('split')">途中交代（2人）</button>
+    </div>
+    <div id="subArea">
+      <input id="subName" type="text" placeholder="交代する名前を入力（例: 植松）">
+      <button class="primary" style="width:100%;margin-top:8px;" onclick="applySub()">この名前に変更</button>
+    </div>
+    <div id="splitArea" style="display:none;">
+      <div class="row">
+        <input id="splitFirst" type="text" placeholder="前半">
+        <input id="splitSecond" type="text" placeholder="後半">
+      </div>
+      <button class="primary" style="width:100%;margin-top:8px;" onclick="applySplit()">途中交代にする</button>
+    </div>
+    <div class="row" style="margin-top:4px;">
+      <button onclick="applyUnassigned()">未割り当て</button>
+      <button class="danger" onclick="clearTemp()">元に戻す</button>
+    </div>
+    <button onclick="closeCellModal()">キャンセル</button>
+  </div>
+</div>
+
+<!-- 画像拡大表示 -->
+<div id="imgViewer">
+  <div class="bar">
+    <button class="danger" onclick="deleteViewingImage()">削除</button>
+    <button onclick="closeImgViewer()">閉じる</button>
+  </div>
+  <img id="imgViewerImg" src="" alt="">
+</div>
+
+<script>
+// Service Worker 登録
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
+// =========================================================================
+// IndexedDB ヘルパー（画像込み大容量保存）
+// =========================================================================
+const DB_NAME = 'AsanoRotationWebDB';
+const STORE = 'appState';
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = () => req.result.createObjectStore(STORE);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function idbGet(key) {
+  const db = await openDB();
+  return new Promise((res, rej) => {
+    const tx = db.transaction(STORE, 'readonly');
+    const r = tx.objectStore(STORE).get(key);
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+async function idbSet(key, val) {
+  const db = await openDB();
+  return new Promise((res, rej) => {
+    const tx = db.transaction(STORE, 'readwrite');
+    tx.objectStore(STORE).put(val, key);
+    tx.oncomplete = () => res();
+    tx.onerror = () => rej(tx.error);
+  });
+}
+
+// =========================================================================
+// アプリ状態
+// =========================================================================
+let state = {
+  jobs: [
+    { id: 1, name: 'コース１', memo: '', sortOrder: 0, fixedPersonId: null, highwayRoutes: '', imagesBase64: [] },
+    { id: 2, name: 'コース２', memo: '', sortOrder: 1, fixedPersonId: null, highwayRoutes: '', imagesBase64: [] },
+    { id: 3, name: 'コース３', memo: '', sortOrder: 2, fixedPersonId: null, highwayRoutes: '', imagesBase64: [] }
+  ],
+  people: [
+    { id: 1, name: '担当者１', memo: '', sortOrder: 0, imagesBase64: [] },
+    { id: 2, name: '担当者２', memo: '', sortOrder: 1, imagesBase64: [] },
+    { id: 3, name: '担当者３', memo: '', sortOrder: 2, imagesBase64: [] }
+  ],
+  stoppedDates: [],
+  tempAssignments: [],
+  settings: { globalOffset: 0, baseDate: '2024-04-07' },
+  generalMemo: '',
+  generalMemoImagesBase64: []
+};
+let expandedWeeks = new Set();
+let activeCell = null;
+let viewingImgIdx = -1;
+
+// =========================================================================
+// 日付・ローテーション計算（RotationLogic 移植）
+// =========================================================================
+function fmtDate(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+function parseDate(s) {
+  const [y, m, d] = s.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+function prevSunday(d) {
+  const r = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  r.setDate(r.getDate() - r.getDay());
+  return r;
+}
+function addDays(d, n) {
+  const r = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  r.setDate(r.getDate() + n);
+  return r;
+}
+function weeksBetween(a, b) {
+  return Math.round((b - a) / (7 * 86400000));
+}
+function mod(n, m) {
+  return ((n % m) + m) % m;
+}
+function calculateOffset(targetDate, baseDateStr, stoppedSet, manualOffset) {
+  const baseSun = prevSunday(parseDate(baseDateStr || '2024-04-07'));
+  const targetSun = prevSunday(targetDate);
+  const rawWeeks = weeksBetween(baseSun, targetSun);
+  let stopCount = 0;
+  if (targetSun >= baseSun) {
+    let d = addDays(baseSun, 7);
+    while (d <= targetSun) {
+      if (stoppedSet.has(fmtDate(d))) stopCount++;
+      d = addDays(d, 7);
+    }
+  } else {
+    let d = addDays(targetSun, 7);
+    while (d <= baseSun) {
+      if (stoppedSet.has(fmtDate(d))) stopCount--;
+      d = addDays(d, 7);
+    }
+  }
+  return rawWeeks - stopCount + (manualOffset || 0);
+}
+function generateRotatedList(jobs, people, offset) {
+  if (!jobs.length || !people.length) return [];
+  const res = new Array(jobs.length).fill(null);
+  const fixedIds = new Set(jobs.map(j => j.fixedPersonId).filter(x => x != null));
+  jobs.forEach((j, i) => {
+    if (j.fixedPersonId != null) res[i] = people.find(p => p.id === j.fixedPersonId) || null;
+  });
+  const rotP = people.filter(p => !fixedIds.has(p.id));
+  const rotIdxs = jobs.map((j, i) => j.fixedPersonId == null ? i : -1).filter(i => i >= 0);
+  if (rotP.length && rotIdxs.length) {
+    rotIdxs.forEach((idx, i) => {
+      res[idx] = rotP[mod(i - offset, rotP.length)];
+    });
+  }
+  return res;
+}
+
+// =========================================================================
+// テーブル描画
+// =========================================================================
+function renderTable() {
+  const table = document.getElementById('rotTable');
+  const today = new Date();
+  const thisSun = prevSunday(today);
+  const stoppedSet = new Set(state.stoppedDates);
+  const tempMap = {};
+  for (const t of state.tempAssignments) {
+    if (!tempMap[t.date]) tempMap[t.date] = {};
+    tempMap[t.date][t.jobId] = t;
+  }
+
+  const cols = [];
+  for (let w = -12; w <= 24; w++) {
+    const sun = addDays(thisSun, w * 7);
+    const sunStr = fmtDate(sun);
+    if (expandedWeeks.has(sunStr)) {
+      for (let d = 0; d < 7; d++) cols.push({ date: addDays(sun, d), weekIdx: w, isSummary: false });
+    } else {
+      cols.push({ date: sun, weekIdx: w, isSummary: true });
+    }
+  }
+
+  const dayNames = ['日','月','火','水','木','金','土'];
+  const todayStr = fmtDate(today);
+
+  let html = '<thead><tr><th class="sticky-col">コース</th>';
+  for (const c of cols) {
+    const sun = prevSunday(c.date);
+    const sunStr = fmtDate(sun);
+    const isStopped = stoppedSet.has(sunStr);
+    const isToday = !c.isSummary && fmtDate(c.date) === todayStr;
+    const isBoundary = c.isSummary || c.date.getDay() === 6;
+    const cls = [
+      c.weekIdx === 0 ? 'this-week' : '',
+      isStopped ? 'stopped' : '',
+      isToday ? 'today' : '',
+      isBoundary ? 'boundary' : ''
+    ].join(' ');
+    const label = c.isSummary
+      ? (isStopped ? `${c.date.getMonth()+1}/${c.date.getDate()}<br>停止` : `${c.date.getMonth()+1}/${c.date.getDate()}<br>(日)~`)
+      : `${c.date.getDate()}<br>(${dayNames[c.date.getDay()]})`;
+    html += `<th class="${cls}" data-sun="${sunStr}" onclick="toggleWeek('${sunStr}')" oncontextmenu="toggleStop('${sunStr}');return false;">${label}</th>`;
+  }
+  html += '</tr></thead><tbody>';
+
+  const jobs = [...state.jobs].sort((a,b) => (a.sortOrder||0)-(b.sortOrder||0));
+  const people = [...state.people].sort((a,b) => (a.sortOrder||0)-(b.sortOrder||0));
+
+  jobs.forEach((job, rIdx) => {
+    const isFixed = job.fixedPersonId != null;
+    html += `<tr><td class="sticky-col ${isFixed ? 'fixed-cell' : ''}">${job.name}</td>`;
+    for (const c of cols) {
+      const sun = prevSunday(c.date);
+      const sunStr = fmtDate(sun);
+      const dStr = fmtDate(c.date);
+      const off = calculateOffset(sun, state.settings.baseDate, stoppedSet, state.settings.globalOffset);
+      const baseList = generateRotatedList(jobs, people, off);
+      const baseP = baseList[rIdx];
+      const weekEnt = tempMap[`W_${sunStr}`]?.[job.id];
+      const dailyEnt = c.isSummary ? null : tempMap[dStr]?.[job.id];
+      const ent = c.isSummary ? weekEnt : (dailyEnt || weekEnt);
+
+      let text = baseP ? baseP.name : '';
+      let extraCls = '';
+      if (ent) {
+        if (ent.isUnassigned) text = '※';
+        else if (ent.customName && ent.customName.startsWith('SPLIT:')) {
+          const [f, s] = ent.customName.slice(6).split('|');
+          text = `${f||''}<hr style="margin:2px 6px;border:0;border-top:1px solid currentColor">${s||''}`;
+          extraCls += ' split-cell';
+        } else if (ent.customName) text = ent.customName;
+        else {
+          const p = people.find(x => x.id === ent.personId);
+          text = p ? p.name : '';
+        }
+        if (dailyEnt) extraCls += ' temp-daily';
+        else if (weekEnt) extraCls += ' temp-weekly';
+      }
+
+      const isBoundary = c.isSummary || c.date.getDay() === 6;
+      const cls = [
+        c.weekIdx === 0 ? 'this-week' : '',
+        stoppedSet.has(sunStr) ? 'stopped' : '',
+        isFixed ? 'fixed-cell' : '',
+        isBoundary ? 'boundary' : '',
+        extraCls
+      ].join(' ');
+      html += `<td class="${cls}" onclick="openCellModal('${dStr}', ${job.id}, ${c.isSummary})">${text}</td>`;
+    }
+    html += '</tr>';
+  });
+
+  html += '</tbody>';
+  table.innerHTML = html;
+}
+
+function scrollToThisWeek() {
+  const th = document.querySelector('thead th.this-week');
+  if (th) {
+    const wrap = document.getElementById('tableWrap');
+    wrap.scrollLeft = Math.max(0, th.offsetLeft - 80);
+  }
+}
+
+function toggleWeek(sunStr) {
+  if (expandedWeeks.has(sunStr)) expandedWeeks.delete(sunStr);
+  else expandedWeeks.add(sunStr);
+  renderTable();
+}
+async function toggleStop(sunStr) {
+  const idx = state.stoppedDates.indexOf(sunStr);
+  if (idx >= 0) state.stoppedDates.splice(idx, 1);
+  else state.stoppedDates.push(sunStr);
+  await persist();
+  renderTable();
+}
+async function shiftOffset(delta) {
+  state.settings.globalOffset = (state.settings.globalOffset || 0) + delta;
+  await persist();
+  renderTable();
+}
+
+// =========================================================================
+// 交代モーダル
+// =========================================================================
+function openCellModal(dateStr, jobId, isWeekly) {
+  const job = state.jobs.find(j => j.id === jobId);
+  activeCell = { dateStr, jobId, isWeekly };
+  document.getElementById('cellModalTitle').textContent =
+    `${isWeekly ? '一週間すべて' : dateStr} - ${job ? job.name : ''}`;
+  document.getElementById('subName').value = '';
+  document.getElementById('splitFirst').value = '';
+  document.getElementById('splitSecond').value = '';
+  setSwapTab('sub');
+  document.getElementById('cellModal').classList.add('active');
+}
+function closeCellModal() {
+  document.getElementById('cellModal').classList.remove('active');
+  activeCell = null;
+}
+function setSwapTab(tab) {
+  document.getElementById('subArea').style.display = tab === 'sub' ? 'block' : 'none';
+  document.getElementById('splitArea').style.display = tab === 'split' ? 'block' : 'none';
+  document.getElementById('tabSub').className = tab === 'sub' ? 'primary' : '';
+  document.getElementById('tabSplit').className = tab === 'split' ? 'primary' : '';
+}
+function targetKey() {
+  return activeCell.isWeekly ? `W_${fmtDate(prevSunday(parseDate(activeCell.dateStr)))}` : activeCell.dateStr;
+}
+async function upsertTemp(entry) {
+  const key = entry.date;
+  state.tempAssignments = state.tempAssignments.filter(t => !(t.date === key && t.jobId === entry.jobId));
+  state.tempAssignments.push(entry);
+  await persist();
+  renderTable();
+  closeCellModal();
+}
+function applySub() {
+  const name = document.getElementById('subName').value.trim();
+  if (!name) return;
+  upsertTemp({ date: targetKey(), jobId: activeCell.jobId, personId: 0, customName: name, isUnassigned: false });
+}
+function applySplit() {
+  const f = document.getElementById('splitFirst').value.trim();
+  const s = document.getElementById('splitSecond').value.trim();
+  if (!f || !s) return;
+  upsertTemp({ date: targetKey(), jobId: activeCell.jobId, personId: 0, customName: `SPLIT:${f}|${s}`, isUnassigned: false });
+}
+function applyUnassigned() {
+  upsertTemp({ date: targetKey(), jobId: activeCell.jobId, personId: 0, customName: null, isUnassigned: true });
+}
+async function clearTemp() {
+  const key = targetKey();
+  state.tempAssignments = state.tempAssignments.filter(t => !(t.date === key && t.jobId === activeCell.jobId));
+  await persist();
+  renderTable();
+  closeCellModal();
+}
+
+// =========================================================================
+// 汎用メモ画面（画像対応）
+// =========================================================================
+function openMemoScreen() {
+  document.getElementById('memoTextarea').value = state.generalMemo || '';
+  renderMemoThumbs();
+  document.getElementById('memoScreen').classList.add('active');
+}
+function closeMemoScreen() {
+  document.getElementById('memoScreen').classList.remove('active');
+}
+function renderMemoThumbs() {
+  const wrap = document.getElementById('memoThumbs');
+  const imgs = state.generalMemoImagesBase64 || [];
+  wrap.innerHTML = imgs.map((b64, i) =>
+    `<img src="data:image/jpeg;base64,${b64}" onclick="openImgViewer(${i})">`
+  ).join('');
+}
+async function saveGeneralMemo() {
+  state.generalMemo = document.getElementById('memoTextarea').value;
+  await persist();
+  closeMemoScreen();
+}
+function handleMemoImages(e) {
+  const files = Array.from(e.target.files || []);
+  files.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = async () => {
+      const b64 = String(reader.result).split(',')[1];
+      if (!state.generalMemoImagesBase64) state.generalMemoImagesBase64 = [];
+      state.generalMemoImagesBase64.push(b64);
+      await persist();
+      renderMemoThumbs();
+    };
+    reader.readAsDataURL(file);
+  });
+  e.target.value = '';
+}
+function openImgViewer(idx) {
+  viewingImgIdx = idx;
+  document.getElementById('imgViewerImg').src = `data:image/jpeg;base64,${state.generalMemoImagesBase64[idx]}`;
+  document.getElementById('imgViewer').classList.add('active');
+}
+function closeImgViewer() {
+  document.getElementById('imgViewer').classList.remove('active');
+  viewingImgIdx = -1;
+}
+async function deleteViewingImage() {
+  if (viewingImgIdx < 0) return;
+  state.generalMemoImagesBase64.splice(viewingImgIdx, 1);
+  await persist();
+  renderMemoThumbs();
+  closeImgViewer();
+}
+
+// =========================================================================
+// 設定・バックアップ入出力
+// =========================================================================
+function openSettingsScreen() { document.getElementById('settingsScreen').classList.add('active'); }
+function closeSettingsScreen() { document.getElementById('settingsScreen').classList.remove('active'); }
+
+function exportBackup() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `浅野便_web_${fmtDate(new Date())}.json`;
+  a.click();
+}
+function importBackupFile(e) {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async () => {
+    try {
+      const json = JSON.parse(reader.result);
+      applyImportedJson(json);
+      await persist();
+      renderTable();
+      scrollToThisWeek();
+      closeSettingsScreen();
+      alert('読み込みました');
+    } catch {
+      alert('JSONの読み込みに失敗しました');
+    }
+  };
+  reader.readAsText(file, 'utf-8');
+  e.target.value = '';
+}
+function applyImportedJson(json) {
+  state = {
+    jobs: json.jobs || [],
+    people: json.people || [],
+    stoppedDates: json.stoppedDates || [],
+    tempAssignments: json.tempAssignments || [],
+    settings: json.settings || { globalOffset: 0, baseDate: '2024-04-07' },
+    generalMemo: json.generalMemo || '',
+    generalMemoImagesBase64: json.generalMemoImagesBase64 || []
+  };
+}
+async function resetToDefault() {
+  try {
+    const res = await fetch('./default_data.json');
+    if (!res.ok) throw new Error();
+    const json = await res.json();
+    applyImportedJson(json);
+    await persist();
+    renderTable();
+    scrollToThisWeek();
+    closeSettingsScreen();
+    alert('default_data.json から初期化しました');
+  } catch {
+    alert('default_data.json が見つかりません');
+  }
+}
+
+async function persist() {
+  await idbSet('main', state);
+}
+
+// 起動処理
+(async () => {
+  const saved = await idbGet('main');
+  if (saved) {
+    state = saved;
+  } else {
+    try {
+      const res = await fetch('./default_data.json');
+      if (res.ok) {
+        applyImportedJson(await res.json());
+        await persist();
+      }
+    } catch {}
+  }
+  renderTable();
+  scrollToThisWeek();
+})();
+</script>
+</body>
+</html>
