@@ -910,3 +910,72 @@ closeImgViewer = function() { closeWithHistory(() => { document.getElementById('
     pullDist = 0;
   }, { passive: true });
 })();
+
+/* =========================================================================
+   16. ボトムシート（コースメモ）のハンドル「タップ / 下スワイプ」で閉じる
+   ========================================================================= */
+(() => {
+  const jobModalBg = document.getElementById('jobModal');
+  const sheet = jobModalBg?.querySelector('.modal');
+  const handle = jobModalBg?.querySelector('.sheet-handle');
+  const titleEl = document.getElementById('jobModalTitle');
+  if (!jobModalBg || !sheet || !handle) return;
+
+  let startY = 0;
+  let currentY = 0;
+  let dragging = false;
+  let moved = false;
+  const CLOSE_THRESHOLD = 90; // この距離(px)以上下げて離すと閉じる
+
+  // 1. ハンドルのタップで閉じる
+  handle.addEventListener('click', () => {
+    if (!moved) closeJobModal();
+  });
+
+  // 2. ハンドルまたはタイトル部分を掴んで下にスワイプ
+  const onStart = (e) => {
+    // タイトルより上（ハンドル含む）を触った時だけ反応
+    if (e.target !== handle && e.target !== titleEl) return;
+    startY = e.touches[0].clientY;
+    currentY = 0;
+    dragging = true;
+    moved = false;
+    sheet.style.transition = 'none';
+  };
+
+  const onMove = (e) => {
+    if (!dragging) return;
+    const deltaY = e.touches[0].clientY - startY;
+    if (deltaY > 6) moved = true;
+    // 上には動かさず、下に引いた分だけシートをスライドさせる
+    if (deltaY > 0) {
+      e.preventDefault();
+      currentY = deltaY;
+      sheet.style.transform = `translateY(${currentY}px)`;
+    }
+  };
+
+  const onEnd = () => {
+    if (!dragging) return;
+    dragging = false;
+    sheet.style.transition = 'transform 0.2s ease';
+
+    if (currentY >= CLOSE_THRESHOLD) {
+      // 下にスライドさせながら閉じる
+      sheet.style.transform = 'translateY(100%)';
+      setTimeout(() => {
+        closeJobModal();
+        sheet.style.transform = '';
+      }, 180);
+    } else {
+      // 少しだけ引いた場合は元の位置にスッと戻す
+      sheet.style.transform = '';
+    }
+    currentY = 0;
+  };
+
+  sheet.addEventListener('touchstart', onStart, { passive: true });
+  sheet.addEventListener('touchmove', onMove, { passive: false });
+  sheet.addEventListener('touchend', onEnd, { passive: true });
+  sheet.addEventListener('touchcancel', onEnd, { passive: true });
+})();
