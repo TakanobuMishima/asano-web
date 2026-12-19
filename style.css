@@ -783,3 +783,10 @@ footer {
 .dialog-icon:empty {
   display: none;
 }
+
+/* ヘッダー右上の再読み込みボタン（↻）を大きくする */
+header button[title="再読込"] {
+  font-size: 28px !important;
+  line-height: 1 !important;
+  padding: 4px 10px !important;
+}
