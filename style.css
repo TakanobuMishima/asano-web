@@ -691,14 +691,20 @@ footer {
   display: block !important;
 }
 
-/* 交代モードのボタンを2行表示（カッコ部分を少し小さく） */
+/* 交代モードのボタンを縦2行表示・中央揃えにする */
 .control-bar button {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
   line-height: 1.25 !important;
-  padding: 8px 6px !important;
+  padding: 8px 4px !important;
+  white-space: nowrap !important;
 }
 .control-bar button small {
-  display: block;
-  font-size: 0.8em;
-  font-weight: normal;
-  margin-top: 2px;
+  display: block !important;
+  font-size: 0.78em !important;
+  font-weight: normal !important;
+  margin-top: 2px !important;
+  white-space: nowrap !important;
 }
