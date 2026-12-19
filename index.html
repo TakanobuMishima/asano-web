@@ -98,7 +98,10 @@
     <p style="font-size:13px;color:var(--text-sub);margin:0;">
       Android版から書き出したバックアップJSONをそのまま読み込めます。
     </p>
-    <button class="primary" style="padding:12px;" onclick="exportBackup()">バックアップを保存 (JSON)</button>
+    <div class="row">
+      <button class="primary" style="padding:12px;" onclick="exportBackup()">バックアップを保存</button>
+      <button style="padding:12px;" onclick="shareBackup()">共有 (LINE等)</button>
+    </div>
     <button style="padding:12px;" onclick="document.getElementById('importInput').click()">バックアップを読込 (JSON)</button>
     <input id="importInput" type="file" accept="application/json,.json" hidden onchange="importBackupFile(event)">
     <button class="danger" style="padding:12px;" onclick="resetToDefault()">初期データに戻す (default_data.json)</button>
