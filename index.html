@@ -27,11 +27,13 @@
 <!-- =========================================================================
      2. メインエリア（ローテーション表 ＋ 下部の操作ガイド）
      ========================================================================= -->
-<main>
+  <main id="mainArea">
+  <!-- 引き下げ更新（プル・トゥ・リフレッシュ）用のアイコン -->
+  <div id="pullIndicator" class="pull-indicator">↻</div>
+
   <div class="table-scroll" id="tableWrap">
     <table id="rotTable"></table>
   </div>
-
   <div class="guide-box" id="guideBox">
     <div class="blink-title">※まず<span class="blink">調整してください</span></div>
     <div>コース名をタップで <span class="hl">メモ</span> を表示<br>（文字と画像を保持出来ます）</div>
