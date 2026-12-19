@@ -683,74 +683,117 @@ async function clearTemp() {
 /* =========================================================================
    10. コース数の増減（行の追加・削除）
    ========================================================================= */
-async function addRow() {
-  const jobs = [...state.jobs].sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
-  const people = [...state.people].sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
-  const maxJ = jobs.reduce((m, j) => Math.max(m, j.id || 0), 0) + 1;
-  const maxP = people.reduce((m, p) => Math.max(m, p.id || 0), 0) + 1;
+/* カスタム確認ダイアログ制御 */
+let pendingConfirmAction = null;
 
-  // 新しいコースは常に最下部へ追加
-  const newJob = {
-    id: maxJ,
-    name: `コース${jobs.length + 1}`,
-    memo: '',
-    sortOrder: jobs.length,
-    fixedPersonId: null,
-    highwayRoutes: '',
-    imagesBase64: []
-  };
-  jobs.push(newJob);
+function openConfirmDialog({ type, icon, title, bodyHtml, okLabel, onConfirm }) {
+  const bg = document.getElementById('confirmDialogBg');
+  const iconEl = document.getElementById('confirmIcon');
+  const titleEl = document.getElementById('confirmTitle');
+  const bodyEl = document.getElementById('confirmBody');
+  const okBtn = document.getElementById('confirmOkBtn');
 
-  // 新しい担当者が「今週の最下部（追加したコース）」に来る位置を計算して挿入
-  const newPerson = {
-    id: maxP,
-    name: `担当${people.length + 1}`,
-    memo: '',
-    sortOrder: people.length,
-    imagesBase64: []
-  };
+  iconEl.textContent = icon;
+  iconEl.className = `dialog-icon ${type}`;
+  titleEl.textContent = title;
+  titleEl.className = `dialog-title ${type}`;
+  bodyEl.innerHTML = bodyHtml;
+  okBtn.textContent = okLabel;
+  okBtn.className = `dialog-btn-ok ${type}`;
 
-  const fixedIds = new Set(jobs.map(j => j.fixedPersonId).filter(x => x != null));
-  const rotPeople = people.filter(p => !fixedIds.has(p.id));
-  const newRotLen = rotPeople.length + 1;
-  const newRotJobCount = jobs.filter(j => j.fixedPersonId == null).length;
-
-  const off = calculateOffset(
-    prevSunday(new Date()),
-    state.settings.baseDate,
-    new Set(state.stoppedDates),
-    state.settings.globalOffset
-  );
-  // 今週の最下部（i = newRotJobCount - 1）に対応する rotPeople 内の位置
-  const insertRotIdx = mod((newRotJobCount - 1) - off, newRotLen);
-
-  // people 配列全体の中での挿入位置に変換
-  let insertIdx = people.length;
-  let rotCount = 0;
-  for (let i = 0; i < people.length; i++) {
-    if (!fixedIds.has(people[i].id)) {
-      if (rotCount === insertRotIdx) {
-        insertIdx = i;
-        break;
-      }
-      rotCount++;
-    }
-  }
-  people.splice(insertIdx, 0, newPerson);
-
-  // sortOrder を振り直す
-  jobs.forEach((j, i) => j.sortOrder = i);
-  people.forEach((p, i) => p.sortOrder = i);
-
-  state.jobs = jobs;
-  state.people = people;
-  await persist();
-  renderFooter();
-  renderTable();
+  pendingConfirmAction = onConfirm;
+  bg.classList.add('active');
+  pushOverlayState('confirm');
 }
-async function removeLastRow() {
+
+function closeConfirmDialog() {
+  const bg = document.getElementById('confirmDialogBg');
+  if (!bg.classList.contains('active')) return;
+  bg.classList.remove('active');
+  pendingConfirmAction = null;
+  if (!isClosingByPopstate && history.state && history.state.overlay === 'confirm') {
+    history.back();
+  }
+}
+
+async function executeConfirmDialog() {
+  const action = pendingConfirmAction;
+  closeConfirmDialog();
+  if (action) await action();
+}
+
+function addRow() {
+  openConfirmDialog({
+    type: 'add',
+    icon: '＋',
+    title: 'コースと人の追加',
+    bodyHtml: '最下部に新しいコースと人を1行<br>追加しますか？',
+    okLabel: '追加する',
+    onConfirm: async () => {
+      const jobs = [...state.jobs].sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
+      const people = [...state.people].sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
+      const maxJ = jobs.reduce((m, j) => Math.max(m, j.id || 0), 0) + 1;
+      const maxP = people.reduce((m, p) => Math.max(m, p.id || 0), 0) + 1;
+
+      const newJob = {
+        id: maxJ,
+        name: `コース${jobs.length + 1}`,
+        memo: '',
+        sortOrder: jobs.length,
+        fixedPersonId: null,
+        highwayRoutes: '',
+        imagesBase64: []
+      };
+      jobs.push(newJob);
+
+      const newPerson = {
+        id: maxP,
+        name: `担当${people.length + 1}`,
+        memo: '',
+        sortOrder: people.length,
+        imagesBase64: []
+      };
+
+      const fixedIds = new Set(jobs.map(j => j.fixedPersonId).filter(x => x != null));
+      const rotPeople = people.filter(p => !fixedIds.has(p.id));
+      const newRotLen = rotPeople.length + 1;
+      const newRotJobCount = jobs.filter(j => j.fixedPersonId == null).length;
+
+      const off = calculateOffset(
+        prevSunday(new Date()),
+        state.settings.baseDate,
+        new Set(state.stoppedDates),
+        state.settings.globalOffset
+      );
+      const insertRotIdx = mod((newRotJobCount - 1) - off, newRotLen);
+
+      let insertIdx = people.length;
+      let rotCount = 0;
+      for (let i = 0; i < people.length; i++) {
+        if (!fixedIds.has(people[i].id)) {
+          if (rotCount === insertRotIdx) {
+            insertIdx = i;
+            break;
+          }
+          rotCount++;
+        }
+      }
+      people.splice(insertIdx, 0, newPerson);
+
+      jobs.forEach((j, i) => j.sortOrder = i);
+      people.forEach((p, i) => p.sortOrder = i);
+
+      state.jobs = jobs;
+      state.people = people;
+      await persist();
+      renderFooter();
+      renderTable();
+    }
+  });
+}
+
+function removeLastRow() {
   if (state.jobs.length <= 1) return;
-  if (!confirm('最終行のコースと人を削除しますか？')) return;
 
   const jobs = [...state.jobs].sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
   const people = [...state.people].sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
@@ -761,19 +804,39 @@ async function removeLastRow() {
     state.settings.globalOffset
   );
   const currentList = generateRotatedList(jobs, people, off);
+  const lastJob = jobs[jobs.length - 1];
   const lastPerson = currentList[currentList.length - 1];
 
-  jobs.pop();
-  const filteredPeople = lastPerson ? people.filter(p => p.id !== lastPerson.id) : people.slice(0, -1);
+  openConfirmDialog({
+    type: 'warn',
+    icon: '▲',
+    title: '削除の確認',
+    bodyHtml: `
+      <div>以下の最終行を削除しますか？</div>
+      <div class="dialog-target-info">
+        コース：${lastJob ? lastJob.name : ''}<br>
+        なまえ：${lastPerson ? lastPerson.name : ''}
+      </div>
+      <div class="dialog-warn-text">※このコースと人のメモも消去されます</div>
+      <div class="dialog-warn-strong">元には戻せません!!</div>
+    `,
+    okLabel: '削除する',
+    onConfirm: async () => {
+      jobs.pop();
+      const filteredPeople = lastPerson
+        ? people.filter(p => p.id !== lastPerson.id)
+        : people.slice(0, -1);
 
-  jobs.forEach((j, i) => j.sortOrder = i);
-  filteredPeople.forEach((p, i) => p.sortOrder = i);
+      jobs.forEach((j, i) => j.sortOrder = i);
+      filteredPeople.forEach((p, i) => p.sortOrder = i);
 
-  state.jobs = jobs;
-  state.people = filteredPeople;
-  await persist();
-  renderFooter();
-  renderTable();
+      state.jobs = jobs;
+      state.people = filteredPeople;
+      await persist();
+      renderFooter();
+      renderTable();
+    }
+  });
 }
 
 /* =========================================================================
@@ -886,7 +949,12 @@ function pushOverlayState(name) {
 }
 
 function closeActiveOverlay() {
-  if (document.getElementById('imgViewer').classList.contains('active')) {
+   if (document.getElementById('confirmDialogBg').classList.contains('active')) {
+    document.getElementById('confirmDialogBg').classList.remove('active');
+    pendingConfirmAction = null;
+    return true;
+  }
+   if (document.getElementById('imgViewer').classList.contains('active')) {
     document.getElementById('imgViewer').classList.remove('active');
     viewingTarget = null;
     return true;
