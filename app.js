@@ -312,14 +312,18 @@ function setMode(m) {
   activeMode = m;
   swapSource = null;
 
-  // 操作メニューからモードへ切り替えたときは、メニューの履歴を閉じる
-  closeMenuModal();
+  // メニューモーダルを「履歴はいじらずに」見た目だけ閉じる
+  document.getElementById('menuModal').classList.remove('active');
 
-  // 新しくモードに入ったときは「モード用」の履歴を追加して、戻るボタンで解除できるようにする
   if (m && !prevMode) {
-    pushOverlayState('mode');
+    // メニューから来た場合はその履歴を 'mode' に置き換える（history.back() との衝突を防ぐ）
+    if (history.state && history.state.overlay === 'menu') {
+      history.replaceState({ overlay: 'mode' }, '');
+    } else {
+      pushOverlayState('mode');
+    }
   } else if (!m && prevMode && !isClosingByPopstate && history.state && history.state.overlay === 'mode') {
-    // 「完了」ボタンで閉じたときは、追加しておいた履歴も1つ戻す
+    // 「完了」ボタンで閉じたときだけ履歴を1つ戻す
     history.back();
   }
 
