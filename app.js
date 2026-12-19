@@ -424,7 +424,7 @@ async function toggleJobFix(jobId) {
 }
 
 /* =========================================================================
-   8. 人名セルの長押しドラッグ＆ドロップ臨時交代
+   8. 人名セルの長押しドラッグ＆ドロップ臨時交代（リアルタイム移動）
    ========================================================================= */
 let longPressTimer = null;
 let dragState = null;
@@ -446,9 +446,21 @@ document.addEventListener('touchstart', (e) => {
   const colIndex = td.cellIndex;
 
   longPressTimer = setTimeout(() => {
-    dragState = { dStr, rIdx, isWeekly, colIndex, cellEl: td, targetIdx: rIdx, startY };
+    const rows = document.querySelectorAll('#rotTable tbody tr');
+    const rowHeight = td.getBoundingClientRect().height || 52;
+    // 同じ列のすべてのセルを覚えておき、ドラッグ中にアニメーションで動かす
+    const colCells = Array.from(rows).map(tr => tr.children[colIndex]);
+    colCells.forEach(c => {
+      if (c && c !== td) {
+        c.style.transition = 'transform 0.15s ease';
+      }
+    });
+
+    dragState = {
+      dStr, rIdx, isWeekly, colIndex, cellEl: td, targetIdx: rIdx,
+      startY, rowHeight, colCells
+    };
     td.classList.add('dragging-cell');
-    // 長押し直後に少し浮き上がった状態にする
     td.style.transform = 'translateY(0px) scale(1.08)';
     if (navigator.vibrate) navigator.vibrate(40);
   }, 380);
@@ -464,22 +476,38 @@ document.addEventListener('touchstart', (e) => {
     }
     ev.preventDefault();
 
-    // 指の移動量に合わせてセルを上下にスライドさせる
+    // 1. 掴んでいるセルを指に合わせて上下に動かす
     const deltaY = t.clientY - dragState.startY;
     dragState.cellEl.style.transform = `translateY(${deltaY}px) scale(1.08)`;
 
+    // 2. 今どの行の上にあるかを計算する
     const rows = document.querySelectorAll('#rotTable tbody tr');
-    document.querySelectorAll('td.drop-target').forEach(el => el.classList.remove('drop-target'));
+    let newTarget = dragState.rIdx;
     rows.forEach((tr, idx) => {
       const rect = tr.getBoundingClientRect();
       if (t.clientY >= rect.top && t.clientY <= rect.bottom) {
-        dragState.targetIdx = idx;
-        if (idx !== dragState.rIdx) {
-          const targetTd = tr.children[dragState.colIndex];
-          if (targetTd) targetTd.classList.add('drop-target');
-        }
+        newTarget = idx;
       }
     });
+
+    // 3. 別の行に入ったら、その間のセルをリアルタイムにスライドさせて場所を空ける
+    if (newTarget !== dragState.targetIdx) {
+      dragState.targetIdx = newTarget;
+      dragState.colCells.forEach((c, idx) => {
+        if (!c || idx === dragState.rIdx) return;
+        c.classList.remove('drop-target');
+        if (idx === newTarget) {
+          c.classList.add('drop-target');
+        }
+        if (dragState.rIdx < newTarget && idx > dragState.rIdx && idx <= newTarget) {
+          c.style.transform = `translateY(-${dragState.rowHeight}px)`;
+        } else if (dragState.rIdx > newTarget && idx >= newTarget && idx < dragState.rIdx) {
+          c.style.transform = `translateY(${dragState.rowHeight}px)`;
+        } else {
+          c.style.transform = '';
+        }
+      });
+    }
   };
 
   const onEnd = async () => {
@@ -491,10 +519,18 @@ document.addEventListener('touchstart', (e) => {
 
     if (dragState) {
       suppressNextClick = true;
-      const { dStr, rIdx, targetIdx, isWeekly, cellEl } = dragState;
+      const { dStr, rIdx, targetIdx, isWeekly, cellEl, colCells } = dragState;
+
+      // 見た目の位置ずれとアニメーションをリセット
       cellEl.classList.remove('dragging-cell');
       cellEl.style.transform = '';
-      document.querySelectorAll('td.drop-target').forEach(el => el.classList.remove('drop-target'));
+      colCells.forEach(c => {
+        if (c) {
+          c.style.transition = '';
+          c.style.transform = '';
+          c.classList.remove('drop-target');
+        }
+      });
       dragState = null;
 
       if (targetIdx !== rIdx) {
