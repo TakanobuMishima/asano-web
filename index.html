@@ -976,6 +976,92 @@ async function resetToDefault() {
 }
 async function persist() { await idbSet('main', state); }
 
+// =========================================================================
+// スマホの「戻るボタン」対応（History API）
+// =========================================================================
+let isClosingByPopstate = false;
+
+function pushOverlayState(name) {
+  history.pushState({ overlay: name }, '');
+}
+
+function closeActiveOverlay() {
+  if (document.getElementById('imgViewer').classList.contains('active')) {
+    document.getElementById('imgViewer').classList.remove('active');
+    viewingTarget = null;
+    return true;
+  }
+  if (document.getElementById('memoScreen').classList.contains('active')) {
+    document.getElementById('memoScreen').classList.remove('active');
+    return true;
+  }
+  if (document.getElementById('settingsScreen').classList.contains('active')) {
+    document.getElementById('settingsScreen').classList.remove('active');
+    return true;
+  }
+  if (document.getElementById('jobModal').classList.contains('active')) {
+    document.getElementById('jobModal').classList.remove('active');
+    activeJobId = null;
+    return true;
+  }
+  if (document.getElementById('cellModal').classList.contains('active')) {
+    document.getElementById('cellModal').classList.remove('active');
+    activeCell = null;
+    return true;
+  }
+  if (document.getElementById('menuModal').classList.contains('active')) {
+    document.getElementById('menuModal').classList.remove('active');
+    return true;
+  }
+  return false;
+}
+
+window.addEventListener('popstate', () => {
+  isClosingByPopstate = true;
+  closeActiveOverlay();
+  isClosingByPopstate = false;
+});
+
+function closeWithHistory(fn) {
+  fn();
+  if (!isClosingByPopstate && history.state && history.state.overlay) {
+    history.back();
+  }
+}
+
+// 既存の開く／閉じる処理に履歴連動を上書き
+const _origOpenMemo = openMemoScreen;
+openMemoScreen = function() { _origOpenMemo(); pushOverlayState('memo'); };
+closeMemoScreen = function() { closeWithHistory(() => document.getElementById('memoScreen').classList.remove('active')); };
+
+const _origOpenSettings = openSettingsScreen;
+openSettingsScreen = function() { _origOpenSettings(); pushOverlayState('settings'); };
+closeSettingsScreen = function() { closeWithHistory(() => document.getElementById('settingsScreen').classList.remove('active')); };
+
+const _origOpenMenu = openMenuModal;
+openMenuModal = function() { _origOpenMenu(); pushOverlayState('menu'); };
+closeMenuModal = function() { closeWithHistory(() => document.getElementById('menuModal').classList.remove('active')); };
+
+const _origOnJobClick = onJobClick;
+onJobClick = function(jobId, rIdx) {
+  const wasActive = document.getElementById('jobModal').classList.contains('active');
+  _origOnJobClick(jobId, rIdx);
+  if (!wasActive && document.getElementById('jobModal').classList.contains('active')) pushOverlayState('job');
+};
+closeJobModal = function() { closeWithHistory(() => { document.getElementById('jobModal').classList.remove('active'); activeJobId = null; }); };
+
+const _origOnCellClick = onCellClick;
+onCellClick = async function(dStr, jobId, rIdx, isWeekly) {
+  const wasActive = document.getElementById('cellModal').classList.contains('active');
+  await _origOnCellClick(dStr, jobId, rIdx, isWeekly);
+  if (!wasActive && document.getElementById('cellModal').classList.contains('active')) pushOverlayState('cell');
+};
+closeCellModal = function() { closeWithHistory(() => { document.getElementById('cellModal').classList.remove('active'); activeCell = null; }); };
+
+const _origOpenImg = openImgViewer;
+openImgViewer = function(type, id, idx) { _origOpenImg(type, id, idx); pushOverlayState('img'); };
+closeImgViewer = function() { closeWithHistory(() => { document.getElementById('imgViewer').classList.remove('active'); viewingTarget = null; }); };
+  
 // Boot
 (async () => {
   const saved = await idbGet('main');
