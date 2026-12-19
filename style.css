@@ -387,7 +387,7 @@ textarea, input[type="text"] {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 21px;
+  font-size: 32px;
   font-weight: bold;
   z-index: 15;
   opacity: 0;
