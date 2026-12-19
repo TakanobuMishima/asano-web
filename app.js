@@ -904,7 +904,7 @@ async function deleteViewingImage() {
 /* =========================================================================
    12. 設定画面・バックアップ保存/読込・初期データ復元
    ========================================================================= */
-function openSettingsScreen() { document.getElementById('settingsScreen').classList.add('active'); }
+function openSettingsScreen() { document.getElementById('settingsScreen').classList.add('active'); updateSettingsScaleLabel(); }
 function closeSettingsScreen() { document.getElementById('settingsScreen').classList.remove('active'); }
 function exportBackup() {
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
