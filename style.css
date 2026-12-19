@@ -690,3 +690,15 @@ footer {
   min-height: 5px !important;
   display: block !important;
 }
+
+/* 交代モードのボタンを2行表示（カッコ部分を少し小さく） */
+.control-bar button {
+  line-height: 1.25 !important;
+  padding: 8px 6px !important;
+}
+.control-bar button small {
+  display: block;
+  font-size: 0.8em;
+  font-weight: normal;
+  margin-top: 2px;
+}
