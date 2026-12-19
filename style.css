@@ -708,3 +708,9 @@ footer {
   margin-top: 2px !important;
   white-space: nowrap !important;
 }
+
+/* コースメモ下部ボタンの上下パディングを半分にする */
+.action-list .action-item {
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
