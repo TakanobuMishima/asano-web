@@ -183,6 +183,27 @@
     padding: 2px 4px; font-size: 10px; line-height: 1.1; text-align: center;
     color: var(--text); flex-shrink: 0; min-width: 34px;
   }
+  .sheet-handle {
+    width: 40px; height: 4px; border-radius: 2px;
+    background: #888; margin: 0 auto 6px;
+  }
+  .job-routes-text {
+    color: var(--primary); font-weight: bold; font-size: 16px;
+    line-height: 1.45; white-space: pre-wrap;
+  }
+  .job-memo-view {
+    font-size: 18px; line-height: 1.55; color: var(--text);
+    white-space: pre-wrap; word-break: break-word;
+    padding: 10px 0; border-top: 1px solid #3a3a40; border-bottom: 1px solid #3a3a40;
+  }
+  .action-list { display: flex; flex-direction: column; gap: 2px; margin-top: 4px; }
+  .action-item {
+    background: transparent; border: none; color: var(--text);
+    font-size: 16px; font-weight: normal; padding: 12px 6px;
+    justify-content: flex-start; gap: 14px; border-radius: 8px;
+  }
+  .action-item:active { background: var(--surface-var); }
+  .action-item .ico { width: 22px; text-align: center; color: var(--primary); font-size: 17px; }
 </style>
 </head>
 <body>
@@ -312,24 +333,41 @@
 <!-- コースメモ・編集ボトムシート -->
 <div id="jobModal" class="modal-bg" onclick="if(event.target===this) closeJobModal()">
   <div class="modal">
-    <h3 id="jobModalTitle">コース</h3>
-    <div id="jobRoutesView" style="color:var(--primary);font-weight:bold;font-size:14px;"></div>
-    <div id="jobThumbs" class="thumbs"></div>
-    <textarea id="jobMemoEdit" rows="4" placeholder="コースのメモを入力"></textarea>
-    <input id="jobRoutesEdit" type="text" placeholder="高速利用区間（例: 美原～竜王）">
-    <div class="row">
-      <button onclick="document.getElementById('jobImgInput').click()">画像追加</button>
-      <button class="primary" onclick="saveJobMemo()">メモ保存</button>
+    <div class="sheet-handle"></div>
+    <h3 id="jobModalTitle" style="font-size:22px;">コース</h3>
+
+    <!-- 表示モード（通常時） -->
+    <div id="jobViewMode" style="display:flex;flex-direction:column;gap:10px;">
+      <div id="jobRoutesView" class="job-routes-text"></div>
+      <div id="jobThumbs" class="thumbs"></div>
+      <div id="jobMemoView" class="job-memo-view"></div>
+      <div class="action-list">
+        <button class="action-item" onclick="switchJobMode(true)">
+          <span class="ico">📄</span><span>メモを編集</span>
+        </button>
+        <button class="action-item" onclick="renameJobPrompt()">
+          <span class="ico">✎</span><span>名前を変更</span>
+        </button>
+        <button class="action-item" onclick="toggleJobFixFromModal()">
+          <span class="ico">📌</span><span id="jobFixLabel">この仕事を固定する</span>
+        </button>
+      </div>
     </div>
-    <input id="jobImgInput" type="file" accept="image/*" multiple hidden onchange="handleJobImages(event)">
-    <div class="row">
-      <button onclick="renameJobPrompt()">名前変更</button>
-      <button onclick="toggleJobFixFromModal()">固定 / 解除</button>
+
+    <!-- 編集モード（「メモを編集」タップ時） -->
+    <div id="jobEditMode" style="display:none;flex-direction:column;gap:10px;">
+      <input id="jobRoutesEdit" type="text" placeholder="高速利用区間（例: 美原～竜王 天理～松原）">
+      <textarea id="jobMemoEdit" rows="10" style="font-size:17px;line-height:1.5;" placeholder="コースのメモを入力"></textarea>
+      <div class="row">
+        <button onclick="document.getElementById('jobImgInput').click()">画像追加</button>
+        <button class="primary" onclick="saveJobMemo()">保存</button>
+      </div>
+      <button onclick="switchJobMode(false)">キャンセル</button>
+      <input id="jobImgInput" type="file" accept="image/*" multiple hidden onchange="handleJobImages(event)">
     </div>
-    <button onclick="closeJobModal()">閉じる</button>
   </div>
 </div>
-
+ 
 <!-- 交代ボトムシート -->
 <div id="cellModal" class="modal-bg" onclick="if(event.target===this) closeCellModal()">
   <div class="modal">
