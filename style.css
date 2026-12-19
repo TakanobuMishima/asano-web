@@ -532,153 +532,154 @@ textarea, input[type="text"] {
 }
 
 /* =========================================================================
-   12. 全体の文字サイズを大幅に拡大（約1.3〜1.5倍）
+   12. 全体の文字サイズをAndroid版に最適化（微調整版）
    ========================================================================= */
 
 /* ヘッダー（浅野便 / v1.90 / メモ / ×1.0） */
 header {
-  padding: 12px 14px !important;
+  padding: 10px 14px !important;
 }
 header h1 {
-  font-size: 28px !important;
+  font-size: 24px !important;
 }
 header .ver {
-  font-size: 16px !important;
+  font-size: 14px !important;
 }
 header button {
-  font-size: 18px !important;
-  padding: 8px 16px !important;
+  font-size: 16px !important;
+  padding: 7px 14px !important;
 }
 header button.scale-btn {
-  font-size: 17px !important;
-  padding: 5px 12px !important;
+  font-size: 15px !important;
+  padding: 4px 10px !important;
 }
 
 /* 表全体（日付・コース・人名） */
 th, td {
-  min-width: calc(84px * var(--scale)) !important;
-  height: calc(68px * var(--scale)) !important;
-  font-size: calc(32px * var(--scale)) !important;
+  min-width: calc(74px * var(--scale)) !important;
+  height: calc(58px * var(--scale)) !important;
+  font-size: calc(26px * var(--scale)) !important;
 }
 th.sticky-col, td.sticky-col {
-  min-width: calc(88px * var(--scale)) !important;
+  min-width: calc(78px * var(--scale)) !important;
 }
 thead th {
-  height: calc(62px * var(--scale)) !important;
-  font-size: calc(22px * var(--scale)) !important;
+  height: calc(54px * var(--scale)) !important;
+  font-size: calc(18px * var(--scale)) !important;
   line-height: 1.2 !important;
 }
 thead th.sticky-col {
-  font-size: calc(21px * var(--scale)) !important;
+  font-size: calc(18px * var(--scale)) !important;
 }
 td.split-cell {
-  font-size: calc(19px * var(--scale)) !important;
+  font-size: calc(16px * var(--scale)) !important;
 }
 
 /* 表の下の操作ガイド表示（.guide-box） */
 .guide-box {
-  font-size: 22px !important;
-  line-height: 1.8 !important;
-  padding: 18px 12px 24px !important;
+  font-size: 18px !important;
+  line-height: 1.75 !important;
+  padding: 16px 12px 22px !important;
 }
 .guide-box .blink-title {
-  font-size: 24px !important;
-  margin-bottom: 12px !important;
+  font-size: 20px !important;
+  margin-bottom: 10px !important;
 }
 .mini-scale {
-  font-size: 16px !important;
-  padding: 4px 10px !important;
+  font-size: 14px !important;
+  padding: 3px 8px !important;
 }
 .mini-date {
-  font-size: 15px !important;
-  min-width: 48px !important;
-  padding: 4px 6px !important;
+  font-size: 13px !important;
+  min-width: 42px !important;
+  padding: 3px 5px !important;
 }
 
 /* フッター（動画・視聴済・操作一覧ボタン） */
 footer {
-  padding: 12px 14px 16px !important;
-  gap: 12px !important;
+  padding: 10px 12px 14px !important;
+  gap: 10px !important;
 }
 .video-btn {
-  font-size: 22px !important;
-  padding: 10px 24px !important;
+  font-size: 19px !important;
+  padding: 9px 22px !important;
 }
 .check-wrap {
-  font-size: 22px !important;
+  font-size: 19px !important;
 }
 .check-wrap input {
-  width: 26px !important;
-  height: 26px !important;
+  width: 22px !important;
+  height: 22px !important;
 }
 .menu-main-btn {
-  height: 58px !important;
-  font-size: 24px !important;
+  height: 50px !important;
+  font-size: 20px !important;
 }
 
 /* 操作メニュー（ボトムシート） */
 .modal h3 {
-  font-size: 26px !important;
-  margin-bottom: 6px !important;
+  font-size: 22px !important;
+  margin-bottom: 4px !important;
 }
 .menu-item {
-  padding: 18px 18px !important;
-  gap: 6px !important;
+  padding: 14px 16px !important;
+  gap: 4px !important;
 }
 .menu-item .t {
-  font-size: 24px !important;
+  font-size: 20px !important;
 }
 .menu-item .s {
-  font-size: 19px !important;
+  font-size: 16px !important;
   line-height: 1.45 !important;
 }
 
 /* 交代モードなどのモード切替フッター（.control-bar） */
 .control-bar {
-  font-size: 20px !important;
-  gap: 12px !important;
+  font-size: 17px !important;
+  gap: 10px !important;
 }
 .control-bar button {
-  font-size: 20px !important;
-  padding: 12px 10px !important;
+  font-size: 17px !important;
+  padding: 10px 10px !important;
 }
 .control-bar .row > div,
 .control-bar span {
-  font-size: 21px !important;
+  font-size: 18px !important;
 }
 
 /* コースメモ画面（ボトムシート） */
 .job-routes-text {
-  font-size: 24px !important;
-  line-height: 1.55 !important;
+  font-size: 20px !important;
+  line-height: 1.5 !important;
 }
 .job-memo-view {
-  font-size: 26px !important;
-  line-height: 1.6 !important;
-  padding: 16px 0 !important;
+  font-size: 22px !important;
+  line-height: 1.55 !important;
+  padding: 14px 0 !important;
 }
 .action-item {
-  font-size: 24px !important;
-  padding: 16px 10px !important;
-  gap: 18px !important;
+  font-size: 20px !important;
+  padding: 14px 8px !important;
+  gap: 16px !important;
 }
 .action-item .ico {
-  font-size: 26px !important;
-  width: 30px !important;
+  font-size: 22px !important;
+  width: 26px !important;
 }
 
 /* 設定画面・汎用メモ画面（全画面オーバーレイ） */
 .screen-body {
-  font-size: 22px !important;
-  line-height: 1.65 !important;
-  gap: 18px !important;
+  font-size: 18px !important;
+  line-height: 1.6 !important;
+  gap: 16px !important;
 }
 .screen-body button {
-  font-size: 22px !important;
-  padding: 16px 14px !important;
+  font-size: 17px !important;
+  padding: 13px 10px !important;
+  white-space: nowrap;
 }
 .screen textarea,
 .screen input[type="text"] {
-  font-size: 23px !important;
+  font-size: 19px !important;
   line-height: 1.6 !important;
 }
