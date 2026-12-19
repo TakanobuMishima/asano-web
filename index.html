@@ -356,7 +356,7 @@
 
     <!-- 編集モード（「メモを編集」タップ時） -->
     <div id="jobEditMode" style="display:none;flex-direction:column;gap:10px;">
-      <input id="jobRoutesEdit" type="text" placeholder="高速利用区間（例: 美原～竜王 天理～松原）">
+      <textarea id="jobRoutesEdit" rows="3" style="font-size:16px;line-height:1.45;font-weight:bold;color:var(--primary);" placeholder="高速利用区間（例: 美原～竜王&#10;改行で複数区間）"></textarea>
       <textarea id="jobMemoEdit" rows="10" style="font-size:17px;line-height:1.5;" placeholder="コースのメモを入力"></textarea>
       <div class="row">
         <button onclick="document.getElementById('jobImgInput').click()">画像追加</button>
@@ -745,7 +745,11 @@ async function saveJobMemo() {
   const job = state.jobs.find(j => j.id === activeJobId);
   if (!job) return;
   job.memo = document.getElementById('jobMemoEdit').value;
-  job.highwayRoutes = document.getElementById('jobRoutesEdit').value;
+  job.highwayRoutes = document.getElementById('jobRoutesEdit').value
+    .split('\n')
+    .map(s => s.trim())
+    .filter(s => s.length > 0)
+    .join('\n');
   await persist();
   document.getElementById('jobRoutesView').textContent = job.highwayRoutes || '';
   document.getElementById('jobRoutesView').style.display = job.highwayRoutes ? 'block' : 'none';
