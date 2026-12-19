@@ -257,9 +257,9 @@ function renderFooter() {
         ${doneBtn}
       </div>
       <div class="row">
-        <button class="${swapSubMode==='temp'?'primary':''}" onclick="swapSubMode='temp';swapSource=null;renderFooter();renderTable();">臨時交代</button>
-        <button class="${swapSubMode==='sub'?'primary':''}" onclick="swapSubMode='sub';swapSource=null;renderFooter();renderTable();">代打交代</button>
-        <button class="${swapSubMode==='split'?'primary':''}" onclick="swapSubMode='split';swapSource=null;renderFooter();renderTable();">途中交代</button>
+        <button class="${swapSubMode==='temp'?'primary':''}" onclick="swapSubMode='temp';swapSource=null;renderFooter();renderTable();">臨時交代<br><small>(2人入替)</small></button>
+        <button class="${swapSubMode==='sub'?'primary':''}" onclick="swapSubMode='sub';swapSource=null;renderFooter();renderTable();">代打交代<br><small>(1人変更)</small></button>
+        <button class="${swapSubMode==='split'?'primary':''}" onclick="swapSubMode='split';swapSource=null;renderFooter();renderTable();">途中交代<br><small>(前半後半)</small></button>
       </div>
       <div style="font-size:13px;color:var(--text-sub);text-align:center;line-height:1.45;padding-top:2px;">
         <div style="color:var(--primary);font-weight:bold;">${scopeLabel}</div>
