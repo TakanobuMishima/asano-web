@@ -233,13 +233,25 @@ function renderFooter() {
         <button onclick="shiftOffset(1)">▼ 下へずらす</button>
       </div></div>`;
   } else if (activeMode === 'swap') {
+    const swapGuide = {
+      temp: '人名をドラッグ＆ドロップ、または2人を順にタップして入れ替えます',
+      sub: '変更したい人名をタップして、代打の名前を入力します',
+      split: '変更したい人名をタップして、前半・後半の2人を入力します'
+    }[swapSubMode] || '';
     f.innerHTML = `<div class="control-bar">
-      <div class="row"><strong style="color:var(--primary)">交代モード</strong><button class="primary" style="flex:0" onclick="setMode(null)">完了</button></div>
+      <div class="row">
+        <strong style="color:var(--primary)">交代モード</strong>
+        <button class="primary" style="flex:0;white-space:nowrap;" onclick="setMode(null)">完了</button>
+      </div>
       <div class="row">
         <button class="${swapSubMode==='temp'?'primary':''}" onclick="swapSubMode='temp';swapSource=null;renderFooter();renderTable();">臨時交代</button>
         <button class="${swapSubMode==='sub'?'primary':''}" onclick="swapSubMode='sub';swapSource=null;renderFooter();renderTable();">代打交代</button>
         <button class="${swapSubMode==='split'?'primary':''}" onclick="swapSubMode='split';swapSource=null;renderFooter();renderTable();">途中交代</button>
-      </div></div>`;
+      </div>
+      <div style="font-size:13px;color:var(--text-sub);text-align:center;line-height:1.4;padding-top:2px;">
+        ${swapGuide}
+      </div>
+    </div>`;
   } else if (activeMode === 'count') {
     f.innerHTML = `<div class="control-bar">
       <div class="row"><strong style="color:var(--primary)">コース数の増減（${state.jobs.length}件）</strong><button class="primary" style="flex:0" onclick="setMode(null)">完了</button></div>
