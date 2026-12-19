@@ -215,7 +215,7 @@
   td.drop-target {
     outline: 3px dashed var(--primary);
     outline-offset: -3px;
-  }F
+  }
 </style>
 </head>
 <body>
@@ -379,7 +379,7 @@
     </div>
   </div>
 </div>
- 
+
 <!-- 交代ボトムシート -->
 <div id="cellModal" class="modal-bg" onclick="if(event.target===this) closeCellModal()">
   <div class="modal">
@@ -461,7 +461,7 @@ let swapSubMode = 'temp';
 let swapSource = null;
 let activeCell = null;
 let activeJobId = null;
-let viewingTarget = null; // { type: 'general'|'job', id?, idx }
+let viewingTarget = null;
 
 // Date & RotationLogic
 function fmtDate(d) {
@@ -816,13 +816,12 @@ async function toggleJobFix(jobId) {
 // 人名セルの長押しドラッグ＆ドロップ臨時交代
 // =========================================================================
 let longPressTimer = null;
-let dragState = null; // { dStr, rIdx, isWeekly, colIndex, cellEl, targetIdx }
+let dragState = null;
 let suppressNextClick = false;
 
 document.addEventListener('touchstart', (e) => {
   const td = e.target.closest('#rotTable tbody td:not(.sticky-col)');
   if (!td) return;
-  // 代打交代・途中交代モード中は誤操作防止のため無効
   if (activeMode === 'swap' && (swapSubMode === 'sub' || swapSubMode === 'split')) return;
 
   const dStr = td.dataset.date;
@@ -844,16 +843,14 @@ document.addEventListener('touchstart', (e) => {
   const onMove = (ev) => {
     const t = ev.touches[0];
     if (!dragState) {
-      // 長押し前に指が大きく動いたらスクロール扱いにしてキャンセル
       if (Math.hypot(t.clientX - startX, t.clientY - startY) > 10) {
         clearTimeout(longPressTimer);
         longPressTimer = null;
       }
       return;
     }
-    ev.preventDefault(); // ドラッグ中は画面スクロールを止める
+    ev.preventDefault();
 
-    // 指の下にある同じ列のセルを探す
     const rows = document.querySelectorAll('#rotTable tbody tr');
     document.querySelectorAll('td.drop-target').forEach(el => el.classList.remove('drop-target'));
     rows.forEach((tr, idx) => {
@@ -887,17 +884,17 @@ document.addEventListener('touchstart', (e) => {
         renderTable();
       }
       setTimeout(() => { suppressNextClick = false; }, 120);
-    }FF
+    }
   };
 
   document.addEventListener('touchmove', onMove, { passive: false });
   document.addEventListener('touchend', onEnd);
   document.addEventListener('touchcancel', onEnd);
-}, { passive: true });F
-  
+}, { passive: true });
+
 // Cell click (Swap / Sub / Split)
 async function onCellClick(dStr, jobId, rIdx, isWeekly) {
-  if (suppressNextClick) return;FFF
+  if (suppressNextClick) return;
   if (activeMode === 'swap' && swapSubMode === 'temp') {
     if (!swapSource || swapSource.dStr !== dStr) { swapSource = { dStr, jobId, rIdx, isWeekly }; renderTable(); return; }
     if (swapSource.rIdx === rIdx) { swapSource = null; renderTable(); return; }
@@ -1161,7 +1158,7 @@ closeCellModal = function() { closeWithHistory(() => { document.getElementById('
 const _origOpenImg = openImgViewer;
 openImgViewer = function(type, id, idx) { _origOpenImg(type, id, idx); pushOverlayState('img'); };
 closeImgViewer = function() { closeWithHistory(() => { document.getElementById('imgViewer').classList.remove('active'); viewingTarget = null; }); };
-  
+
 // Boot
 (async () => {
   const saved = await idbGet('main');
