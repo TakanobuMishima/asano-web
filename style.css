@@ -530,3 +530,64 @@ textarea, input[type="text"] {
   accent-color: var(--primary);
   cursor: pointer;
 }
+
+/* =========================================================================
+   12. Android版に合わせて全体の文字サイズ・余白を拡大
+   ========================================================================= */
+
+/* ヘッダー（浅野便 / v1.90 / メモ / ×1.0） */
+.header-title,
+header .title {
+  font-size: 20px !important;
+}
+.header-ver,
+header .version {
+  font-size: 13px !important;
+}
+header button,
+.header-btn {
+  font-size: 14px !important;
+}
+
+/* 表全体（日付ヘッダー・コース名・担当者名） */
+table th {
+  font-size: 14px !important;
+  line-height: 1.25 !important;
+  padding: 6px 4px !important;
+}
+table td {
+  font-size: 18px !important;
+  padding: 10px 4px !important;
+}
+
+/* 表の下の案内・説明エリア */
+.info-area,
+.notes,
+.legend,
+.help-text {
+  font-size: 15px !important;
+  line-height: 1.7 !important;
+}
+.info-area p,
+.notes p,
+.legend p {
+  font-size: 15px !important;
+  line-height: 1.7 !important;
+}
+
+/* 「※まず調整してください」の見出し */
+.adjust-notice,
+.notice-title {
+  font-size: 16px !important;
+}
+
+/* 下部の「動画」「視聴済」「≡ 操作一覧」ボタン */
+footer button,
+.footer button,
+.action-btn {
+  font-size: 16px !important;
+}
+footer label,
+.footer label {
+  font-size: 15px !important;
+}
