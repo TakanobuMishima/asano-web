@@ -501,3 +501,32 @@ textarea, input[type="text"] {
   color: #690005;
   border: none;
 }
+
+/* =========================================================================
+   11. 復元（読込）確認ダイアログのチェックボックス
+   ========================================================================= */
+.restore-check-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: left;
+  margin-top: 12px;
+  background: #1a191e;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid #35343b;
+}
+.restore-check-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  color: var(--text);
+  cursor: pointer;
+}
+.restore-check-item input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
