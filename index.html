@@ -7,7 +7,7 @@
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#1E1E1E">
   <!-- CSSファイルの読み込み -->
-  <link rel="stylesheet" href="style.css"?v=10>
+  <link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 
@@ -155,17 +155,17 @@
 </div>
 
 <!-- =========================================================================
-     7. コースメモ・編集（ボトムシート：表示モード / 編集モード）
+7. コースメモ・編集（ボトムシート：表示モード / 編集モード）
      ========================================================================= -->
 <div id="jobModal" class="modal-bg" onclick="if(event.target===this) closeJobModal()">
   <div class="modal">
     <div class="sheet-handle"></div>
     <h3 id="jobModalTitle" style="font-size:22px;">コース</h3>
+    <div id="jobThumbs" class="thumbs"></div>
 
     <!-- 表示モード（通常時） -->
     <div id="jobViewMode" style="display:flex;flex-direction:column;gap:10px;">
       <div id="jobRoutesView" class="job-routes-text"></div>
-      <div id="jobThumbs" class="thumbs"></div>
       <div id="jobMemoView" class="job-memo-view"></div>
       <div class="action-list">
         <button class="action-item" onclick="switchJobMode(true)">
