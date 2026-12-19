@@ -232,7 +232,11 @@ function renderFooter() {
         <button onclick="shiftOffset(-1)">▲ 上へずらす</button>
         <button onclick="shiftOffset(1)">▼ 下へずらす</button>
       </div></div>`;
-  } else if (activeMode === 'swap') {
+   } else if (activeMode === 'swap') {
+    const isDayView = expandedWeeks.size > 0;
+    const scopeLabel = isDayView
+      ? '【日表示】選んだ1日だけの交代'
+      : '【週表示】一週間まとめての交代';
     const swapGuide = {
       temp: '人名をドラッグ＆ドロップ、または2人を順にタップして入れ替えます',
       sub: '変更したい人名をタップして、代打の名前を入力します',
@@ -248,8 +252,9 @@ function renderFooter() {
         <button class="${swapSubMode==='sub'?'primary':''}" onclick="swapSubMode='sub';swapSource=null;renderFooter();renderTable();">代打交代</button>
         <button class="${swapSubMode==='split'?'primary':''}" onclick="swapSubMode='split';swapSource=null;renderFooter();renderTable();">途中交代</button>
       </div>
-      <div style="font-size:13px;color:var(--text-sub);text-align:center;line-height:1.4;padding-top:2px;">
-        ${swapGuide}
+      <div style="font-size:13px;color:var(--text-sub);text-align:center;line-height:1.45;padding-top:2px;">
+        <div style="color:var(--primary);font-weight:bold;">${scopeLabel}</div>
+        <div>${swapGuide}</div>
       </div>
     </div>`;
   } else if (activeMode === 'count') {
@@ -309,6 +314,7 @@ function onHeaderClick(sunStr) {
     if (expandedWeeks.has(sunStr)) expandedWeeks.delete(sunStr);
     else expandedWeeks.add(sunStr);
     renderTable();
+    renderFooter(); 
   }
 }
 async function toggleStop(sunStr) {
