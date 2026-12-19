@@ -912,7 +912,7 @@ async function onCellClick(dStr, jobId, rIdx, isWeekly) {
   setSwapTab(activeMode === 'swap' && swapSubMode === 'split' ? 'split' : 'sub');
   document.getElementById('cellModal').classList.add('active');
 }
-async function swapTwo(dStr, fromIdx, toIdx, isWeekly) {
+　async function swapTwo(dStr, fromIdx, toIdx, isWeekly) {
   const jobs = [...state.jobs].sort((a,b)=>(a.sortOrder||0)-(b.sortOrder||0));
   const people = [...state.people].sort((a,b)=>(a.sortOrder||0)-(b.sortOrder||0));
   const sunStr = fmtDate(prevSunday(parseDate(dStr)));
@@ -929,7 +929,6 @@ async function swapTwo(dStr, fromIdx, toIdx, isWeekly) {
   if (!pFrom || !pTo) return;
   const setOne = (idx, j, p) => {
     state.tempAssignments = state.tempAssignments.filter(x => !(x.date === key && x.jobId === j.id));
-    // 元の担当者と同じに戻った場合は、臨時交代データを追加せず削除したままにする
     const fallbackP = isWeekly
       ? baseList[idx]
       : (() => {
@@ -940,10 +939,11 @@ async function swapTwo(dStr, fromIdx, toIdx, isWeekly) {
     if (fallbackP && fallbackP.id === p.id) return;
     state.tempAssignments.push({ date: key, jobId: j.id, personId: p.id, customName: null, isUnassigned: false });
   };
-  setOne(jobs[fromIdx], pTo);
-  setOne(jobs[toIdx], pFrom);
+  setOne(fromIdx, jobs[fromIdx], pTo);
+  setOne(toIdx, jobs[toIdx], pFrom);
   await persist();
 }
+  
 function closeCellModal() { document.getElementById('cellModal').classList.remove('active'); activeCell = null; }
 function setSwapTab(tab) {
   document.getElementById('subArea').style.display = tab === 'sub' ? 'block' : 'none';
