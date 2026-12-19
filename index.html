@@ -221,6 +221,21 @@
 </div>
 
 <!-- =========================================================================
+     8-2. カスタム確認ダイアログ（コースと人の追加 / 削除の確認）
+     ========================================================================= -->
+<div id="confirmDialogBg" class="dialog-bg" onclick="if(event.target===this) closeConfirmDialog()">
+  <div class="dialog-box">
+    <div id="confirmIcon" class="dialog-icon"></div>
+    <h3 id="confirmTitle" class="dialog-title"></h3>
+    <div id="confirmBody" class="dialog-body"></div>
+    <div class="dialog-actions">
+      <button id="confirmCancelBtn" class="dialog-btn-cancel" onclick="closeConfirmDialog()">キャンセル</button>
+      <button id="confirmOkBtn" class="dialog-btn-ok" onclick="executeConfirmDialog()">OK</button>
+    </div>
+  </div>
+</div>
+  
+<!-- =========================================================================
      9. 画像拡大表示ビューア
      ========================================================================= -->
 <div id="imgViewer">
