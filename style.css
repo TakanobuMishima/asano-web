@@ -532,62 +532,35 @@ textarea, input[type="text"] {
 }
 
 /* =========================================================================
-   12. Android版に合わせて全体の文字サイズ・余白を拡大
+   12. Android版に合わせて全体の文字サイズ・余白を拡大（強制適用）
    ========================================================================= */
 
-/* ヘッダー（浅野便 / v1.90 / メモ / ×1.0） */
-.header-title,
-header .title {
-  font-size: 20px !important;
-}
-.header-ver,
-header .version {
-  font-size: 13px !important;
-}
-header button,
-.header-btn {
-  font-size: 14px !important;
+/* 全体の基準サイズを底上げ */
+html, body {
+  font-size: 16px !important;
 }
 
-/* 表全体（日付ヘッダー・コース名・担当者名） */
-table th {
+/* ヘッダー周り */
+header, .header, .top-bar {
+  font-size: 16px !important;
+}
+
+/* 表のセル（div や th/td どちらで作っていても効くように指定） */
+table th, .grid-header, .date-cell {
   font-size: 14px !important;
   line-height: 1.25 !important;
-  padding: 6px 4px !important;
 }
-table td {
+table td, .grid-cell, .person-cell, .course-cell {
   font-size: 18px !important;
-  padding: 10px 4px !important;
 }
 
-/* 表の下の案内・説明エリア */
-.info-area,
-.notes,
-.legend,
-.help-text {
+/* ボタン全般（完了・操作一覧・動画など） */
+button {
   font-size: 15px !important;
-  line-height: 1.7 !important;
-}
-.info-area p,
-.notes p,
-.legend p {
-  font-size: 15px !important;
-  line-height: 1.7 !important;
 }
 
-/* 「※まず調整してください」の見出し */
-.adjust-notice,
-.notice-title {
-  font-size: 16px !important;
-}
-
-/* 下部の「動画」「視聴済」「≡ 操作一覧」ボタン */
-footer button,
-.footer button,
-.action-btn {
-  font-size: 16px !important;
-}
-footer label,
-.footer label {
+/* 下部の説明文エリア */
+.desc, .help, .guide, .footer-note, .hint, p {
   font-size: 15px !important;
+  line-height: 1.65 !important;
 }
