@@ -419,11 +419,24 @@ function renderJobThumbs() {
   const job = state.jobs.find(j => j.id === activeJobId);
   const imgs = job?.imagesBase64 || [];
   const el = document.getElementById('jobThumbs');
+  if (!el) return;
   el.style.display = imgs.length ? 'flex' : 'none';
-  el.innerHTML = imgs.map((b64, i) =>
-    `<img src="data:image/jpeg;base64,${b64}" onclick="openImgViewer('job', ${activeJobId}, ${i})">`
-  ).join('');
+  el.innerHTML = imgs.map((b64, i) => `
+    <div style="position:relative; display:inline-block; flex-shrink:0;">
+      <img src="data:image/jpeg;base64,${b64}" onclick="openImgViewer('job', ${activeJobId}, ${i})" style="display:block;">
+      <button onclick="event.stopPropagation(); deleteJobImage(${i})" style="position:absolute; top:2px; right:2px; width:24px; height:24px; padding:0; border-radius:50%; background:rgba(0,0,0,0.75); color:#fff; border:1px solid #fff; font-size:14px; line-height:1;">×</button>
+    </div>
+  `).join('');
 }
+
+async function deleteJobImage(idx) {
+  const job = state.jobs.find(j => j.id === activeJobId);
+  if (!job || !job.imagesBase64) return;
+  job.imagesBase64.splice(idx, 1);
+  await persist();
+  renderJobThumbs();
+}
+
 async function saveJobMemo() {
   const job = state.jobs.find(j => j.id === activeJobId);
   if (!job) return;
@@ -437,18 +450,26 @@ async function saveJobMemo() {
   document.getElementById('jobRoutesView').textContent = job.highwayRoutes || '';
   document.getElementById('jobRoutesView').style.display = job.highwayRoutes ? 'block' : 'none';
   document.getElementById('jobMemoView').textContent = job.memo || '（メモはありません）';
+  renderJobThumbs();
   switchJobMode(false);
 }
+
 function handleJobImages(e) {
-  const job = state.jobs.find(j => j.id === activeJobId);
+  const targetJobId = activeJobId;
+  const job = state.jobs.find(j => j.id === targetJobId);
   if (!job) return;
-  Array.from(e.target.files || []).forEach(file => {
+  const files = Array.from(e.target.files || []);
+  if (!files.length) return;
+
+  files.forEach(file => {
     const r = new FileReader();
     r.onload = async () => {
       if (!job.imagesBase64) job.imagesBase64 = [];
       job.imagesBase64.push(String(r.result).split(',')[1]);
       await persist();
-      renderJobThumbs();
+      if (activeJobId === targetJobId) {
+        renderJobThumbs();
+      }
     };
     r.readAsDataURL(file);
   });
