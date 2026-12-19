@@ -401,3 +401,103 @@ textarea, input[type="text"] {
   background: var(--primary);
   color: var(--primary-on);
 }
+
+/* =========================================================================
+   10. カスタム確認ダイアログ（Android版・追加 / 削除確認）
+   ========================================================================= */
+.dialog-bg {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  z-index: 80;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.dialog-bg.active { display: flex; }
+
+.dialog-box {
+  background: #232227;
+  width: 100%;
+  max-width: 310px;
+  border-radius: 24px;
+  padding: 24px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+  border: 1px solid #35343b;
+}
+
+.dialog-icon {
+  font-size: 32px;
+  line-height: 1;
+  font-weight: bold;
+}
+.dialog-icon.add { color: var(--primary); }
+.dialog-icon.warn { color: #ffb4ab; }
+
+.dialog-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: bold;
+}
+.dialog-title.add { color: var(--primary); }
+.dialog-title.warn { color: #ffb4ab; }
+
+.dialog-body {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text);
+  width: 100%;
+}
+.dialog-target-info {
+  margin: 10px 0;
+  font-size: 16px;
+  font-weight: bold;
+  line-height: 1.6;
+}
+.dialog-warn-text {
+  color: #ffb4ab;
+  font-size: 13.5px;
+  line-height: 1.5;
+  margin-top: 8px;
+}
+.dialog-warn-strong {
+  color: #ffb4ab;
+  font-size: 15px;
+  font-weight: bold;
+  margin-top: 10px;
+}
+
+.dialog-actions {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  margin-top: 8px;
+}
+.dialog-actions button {
+  flex: 1;
+  height: 42px;
+  border-radius: 21px;
+  font-size: 15px;
+  font-weight: bold;
+}
+.dialog-btn-cancel {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid #666;
+}
+.dialog-btn-ok.add {
+  background: var(--primary);
+  color: var(--primary-on);
+  border: none;
+}
+.dialog-btn-ok.warn {
+  background: #ffb4ab;
+  color: #690005;
+  border: none;
+}
