@@ -532,35 +532,86 @@ textarea, input[type="text"] {
 }
 
 /* =========================================================================
-   12. Android版に合わせて全体の文字サイズ・余白を拡大（強制適用）
+   12. Android版に合わせて全体の文字サイズ・余白を拡大
    ========================================================================= */
 
-/* 全体の基準サイズを底上げ */
-html, body {
-  font-size: 16px !important;
+/* ヘッダー（浅野便 / v1.90 / メモ / ×1.0） */
+header {
+  padding: 10px 14px !important;
 }
-
-/* ヘッダー周り */
-header, .header, .top-bar {
-  font-size: 16px !important;
+header h1 {
+  font-size: 22px !important;
 }
-
-/* 表のセル（div や th/td どちらで作っていても効くように指定） */
-table th, .grid-header, .date-cell {
+header .ver {
+  font-size: 13px !important;
+}
+header button {
+  font-size: 15px !important;
+  padding: 6px 14px !important;
+}
+header button.scale-btn {
   font-size: 14px !important;
-  line-height: 1.25 !important;
+  padding: 4px 10px !important;
 }
-table td, .grid-cell, .person-cell, .course-cell {
+
+/* 表全体（日付・コース・人名）— Android版サイズ＋倍率(--scale)対応を維持 */
+th, td {
+  min-width: calc(70px * var(--scale)) !important;
+  height: calc(58px * var(--scale)) !important;
+  font-size: calc(24px * var(--scale)) !important;
+}
+th.sticky-col, td.sticky-col {
+  min-width: calc(74px * var(--scale)) !important;
+}
+thead th {
+  height: calc(54px * var(--scale)) !important;
+  font-size: calc(17px * var(--scale)) !important;
+  line-height: 1.2 !important;
+}
+thead th.sticky-col {
+  font-size: calc(16px * var(--scale)) !important;
+}
+td.split-cell {
+  font-size: calc(15px * var(--scale)) !important;
+}
+
+/* 表の下の操作ガイド表示（.guide-box） */
+.guide-box {
+  font-size: 17px !important;
+  line-height: 1.7 !important;
+  padding: 16px 10px 20px !important;
+}
+.guide-box .blink-title {
+  font-size: 19px !important;
+  margin-bottom: 10px !important;
+}
+.mini-scale {
+  font-size: 13px !important;
+  padding: 3px 8px !important;
+}
+.mini-date {
+  font-size: 12px !important;
+  min-width: 40px !important;
+  padding: 3px 5px !important;
+}
+
+/* フッター（動画・視聴済・操作一覧ボタン） */
+footer {
+  padding: 10px 12px 12px !important;
+  gap: 10px !important;
+}
+.video-btn {
+  font-size: 16px !important;
+  padding: 8px 20px !important;
+}
+.check-wrap {
+  font-size: 16px !important;
+}
+.check-wrap input {
+  width: 20px !important;
+  height: 20px !important;
+}
+.menu-main-btn {
+  height: 46px !important;
   font-size: 18px !important;
-}
-
-/* ボタン全般（完了・操作一覧・動画など） */
-button {
-  font-size: 15px !important;
-}
-
-/* 下部の説明文エリア */
-.desc, .help, .guide, .footer-note, .hint, p {
-  font-size: 15px !important;
-  line-height: 1.65 !important;
 }
