@@ -106,7 +106,7 @@
     <input id="importInput" type="file" accept="application/json,.json" hidden onchange="importBackupFile(event)">
     <button class="danger" style="padding:12px;" onclick="resetToDefault()">初期データに戻す (default_data.json)</button>
     <div style="font-size:13px;color:var(--text-sub);margin-top:8px;">
-      表示倍率調整：
+      表示倍率調整：<span id="settingsScaleLabel" style="color: var(--primary); font-weight: bold;">×1.0</span>
       <div class="row" style="margin-top:6px;">
         <button onclick="changeScale(-0.1)">－ 小さく</button>
         <button onclick="resetScale()">×1.0 リセット</button>
