@@ -446,8 +446,10 @@ document.addEventListener('touchstart', (e) => {
   const colIndex = td.cellIndex;
 
   longPressTimer = setTimeout(() => {
-    dragState = { dStr, rIdx, isWeekly, colIndex, cellEl: td, targetIdx: rIdx };
+    dragState = { dStr, rIdx, isWeekly, colIndex, cellEl: td, targetIdx: rIdx, startY };
     td.classList.add('dragging-cell');
+    // 長押し直後に少し浮き上がった状態にする
+    td.style.transform = 'translateY(0px) scale(1.08)';
     if (navigator.vibrate) navigator.vibrate(40);
   }, 380);
 
@@ -461,6 +463,10 @@ document.addEventListener('touchstart', (e) => {
       return;
     }
     ev.preventDefault();
+
+    // 指の移動量に合わせてセルを上下にスライドさせる
+    const deltaY = t.clientY - dragState.startY;
+    dragState.cellEl.style.transform = `translateY(${deltaY}px) scale(1.08)`;
 
     const rows = document.querySelectorAll('#rotTable tbody tr');
     document.querySelectorAll('td.drop-target').forEach(el => el.classList.remove('drop-target'));
@@ -487,6 +493,7 @@ document.addEventListener('touchstart', (e) => {
       suppressNextClick = true;
       const { dStr, rIdx, targetIdx, isWeekly, cellEl } = dragState;
       cellEl.classList.remove('dragging-cell');
+      cellEl.style.transform = '';
       document.querySelectorAll('td.drop-target').forEach(el => el.classList.remove('drop-target'));
       dragState = null;
 
