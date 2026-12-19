@@ -373,13 +373,20 @@ async function changeScale(d) {
   state.settings.tableScale = Math.min(1.3, Math.max(0.5, Number(((state.settings.tableScale || 1) + d).toFixed(1))));
   await persist();
   renderTable();
+  updateSettingsScaleLabel();
 }
 async function resetScale() {
   state.settings.tableScale = 1.0;
   await persist();
   renderTable();
+  updateSettingsScaleLabel();
 }
-
+function updateSettingsScaleLabel() {
+  const el = document.getElementById('settingsScaleLabel');
+  if (el) {
+    el.textContent = `×${(state.settings.tableScale || 1).toFixed(1)}`;
+  }
+}
 /* =========================================================================
    7. コースメモ・コース名変更・固定の切り替え（Job Modal）
    ========================================================================= */
