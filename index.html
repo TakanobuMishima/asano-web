@@ -173,6 +173,16 @@
   #imgViewer.active { display: flex; }
   #imgViewer img { max-width: 100%; max-height: 85dvh; object-fit: contain; }
   #imgViewer .bar { position: absolute; top: 12px; right: 12px; display: flex; gap: 8px; }
+  .guide-row { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
+  .mini-scale {
+    background: var(--error-btn); color: #fff; border: 1px solid rgba(255,255,255,0.7);
+    padding: 2px 6px; font-size: 11px; font-weight: bold; border-radius: 4px; flex-shrink: 0;
+  }
+  .mini-date {
+    border: 1px solid var(--border-strong); border-radius: 3px;
+    padding: 2px 4px; font-size: 10px; line-height: 1.1; text-align: center;
+    color: var(--text); flex-shrink: 0; min-width: 34px;
+  }
 </style>
 </head>
 <body>
@@ -194,7 +204,29 @@
   <div class="guide-box" id="guideBox">
     <div class="blink-title">※まず<span class="blink">調整してください</span></div>
     <div>コース名をタップで <span class="hl">メモ</span> を表示<br>（文字と画像を保持出来ます）</div>
+    <div>コース名を右にスワイプで <span class="hl">画面切替</span></div>
     <div>左上のコースをタップで <span class="hl">保存/復元</span></div>
+    <div class="guide-row">
+      <span class="mini-scale">×1.0</span>
+      <span>表の倍率をリセット</span>
+    </div>
+    <div style="margin-top:6px;">
+      臨時交代 → 人名をドラッグ＆ドロップ<br>
+      代打交代(任意の名前) → 人名をタップ<br>
+      途中交代(２人の名前) → 人名をタップ
+    </div>
+    <div class="guide-row">
+      <span class="mini-date">○/○<br>(日)~</span>
+      <span>短押しで日表示/週表示</span>
+    </div>
+    <div class="guide-row">
+      <span class="mini-date">○/○<br>(日)~</span>
+      <span>長押しで一週間休みにする</span>
+    </div>
+    <div>コース移動 → コース名をドラッグ＆ドロップ</div>
+    <div style="margin-top:6px;font-size:13.5px;">
+      ※動画を見てレ点を入れておくと、毎月1日と16日に自動でレ点が外れます
+    </div>
   </div>
 </main>
 
