@@ -746,3 +746,40 @@ footer {
   font-size: 1.25em;
   font-weight: bold;
 }
+
+/* コース名の編集ダイアログ（Android版 OutlinedTextField 風） */
+.outlined-field {
+  position: relative;
+  margin: 14px 0 6px;
+  text-align: left;
+}
+.outlined-field .outlined-label {
+  position: absolute;
+  top: -10px;
+  left: 12px;
+  padding: 0 6px;
+  background: #2b2930; /* ダイアログ背景色と合わせる */
+  color: #ccc;
+  font-size: 13px;
+  line-height: 1.2;
+}
+.outlined-field input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 14px 12px;
+  border: 1px solid #888;
+  border-radius: 6px;
+  background: transparent;
+  color: #fff;
+  font-size: 20px;
+  outline: none;
+}
+.outlined-field input:focus {
+  border-color: var(--primary);
+  border-width: 2px;
+}
+
+/* アイコンが空のときはアイコン枠を非表示にして詰める */
+.dialog-icon:empty {
+  display: none;
+}
