@@ -684,17 +684,96 @@ async function clearTemp() {
    10. コース数の増減（行の追加・削除）
    ========================================================================= */
 async function addRow() {
-  const maxJ = state.jobs.reduce((m, j) => Math.max(m, j.id || 0), 0) + 1;
-  const maxP = state.people.reduce((m, p) => Math.max(m, p.id || 0), 0) + 1;
-  state.jobs.push({ id: maxJ, name: `コース${state.jobs.length+1}`, memo: '', sortOrder: state.jobs.length, fixedPersonId: null, highwayRoutes: '', imagesBase64: [] });
-  state.people.push({ id: maxP, name: `担当${state.people.length+1}`, memo: '', sortOrder: state.people.length, imagesBase64: [] });
-  await persist(); renderFooter(); renderTable();
+  const jobs = [...state.jobs].sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
+  const people = [...state.people].sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
+  const maxJ = jobs.reduce((m, j) => Math.max(m, j.id || 0), 0) + 1;
+  const maxP = people.reduce((m, p) => Math.max(m, p.id || 0), 0) + 1;
+
+  // 新しいコースは常に最下部へ追加
+  const newJob = {
+    id: maxJ,
+    name: `コース${jobs.length + 1}`,
+    memo: '',
+    sortOrder: jobs.length,
+    fixedPersonId: null,
+    highwayRoutes: '',
+    imagesBase64: []
+  };
+  jobs.push(newJob);
+
+  // 新しい担当者が「今週の最下部（追加したコース）」に来る位置を計算して挿入
+  const newPerson = {
+    id: maxP,
+    name: `担当${people.length + 1}`,
+    memo: '',
+    sortOrder: people.length,
+    imagesBase64: []
+  };
+
+  const fixedIds = new Set(jobs.map(j => j.fixedPersonId).filter(x => x != null));
+  const rotPeople = people.filter(p => !fixedIds.has(p.id));
+  const newRotLen = rotPeople.length + 1;
+  const newRotJobCount = jobs.filter(j => j.fixedPersonId == null).length;
+
+  const off = calculateOffset(
+    prevSunday(new Date()),
+    state.settings.baseDate,
+    new Set(state.stoppedDates),
+    state.settings.globalOffset
+  );
+  // 今週の最下部（i = newRotJobCount - 1）に対応する rotPeople 内の位置
+  const insertRotIdx = mod((newRotJobCount - 1) - off, newRotLen);
+
+  // people 配列全体の中での挿入位置に変換
+  let insertIdx = people.length;
+  let rotCount = 0;
+  for (let i = 0; i < people.length; i++) {
+    if (!fixedIds.has(people[i].id)) {
+      if (rotCount === insertRotIdx) {
+        insertIdx = i;
+        break;
+      }
+      rotCount++;
+    }
+  }
+  people.splice(insertIdx, 0, newPerson);
+
+  // sortOrder を振り直す
+  jobs.forEach((j, i) => j.sortOrder = i);
+  people.forEach((p, i) => p.sortOrder = i);
+
+  state.jobs = jobs;
+  state.people = people;
+  await persist();
+  renderFooter();
+  renderTable();
 }
 async function removeLastRow() {
   if (state.jobs.length <= 1) return;
   if (!confirm('最終行のコースと人を削除しますか？')) return;
-  state.jobs.pop(); state.people.pop();
-  await persist(); renderFooter(); renderTable();
+
+  const jobs = [...state.jobs].sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
+  const people = [...state.people].sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
+  const off = calculateOffset(
+    prevSunday(new Date()),
+    state.settings.baseDate,
+    new Set(state.stoppedDates),
+    state.settings.globalOffset
+  );
+  const currentList = generateRotatedList(jobs, people, off);
+  const lastPerson = currentList[currentList.length - 1];
+
+  jobs.pop();
+  const filteredPeople = lastPerson ? people.filter(p => p.id !== lastPerson.id) : people.slice(0, -1);
+
+  jobs.forEach((j, i) => j.sortOrder = i);
+  filteredPeople.forEach((p, i) => p.sortOrder = i);
+
+  state.jobs = jobs;
+  state.people = filteredPeople;
+  await persist();
+  renderFooter();
+  renderTable();
 }
 
 /* =========================================================================
