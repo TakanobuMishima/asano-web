@@ -475,16 +475,41 @@ function handleJobImages(e) {
   });
   e.target.value = '';
 }
-async function renameJobPrompt(jobId = activeJobId) {
+function renameJobPrompt(jobId = activeJobId) {
   const job = state.jobs.find(j => j.id === jobId);
   if (!job) return;
-  const n = prompt('コース名を入力', job.name);
-  if (n && n.trim()) {
-    job.name = n.trim();
-    await persist();
-    renderTable();
-    if (activeJobId) document.getElementById('jobModalTitle').textContent = job.name;
-  }
+
+  openConfirmDialog({
+    type: 'add',
+    icon: '',
+    title: 'コース名の編集',
+    bodyHtml: `
+      <div class="outlined-field">
+        <span class="outlined-label">コース名</span>
+        <input id="renameJobInput" type="text" value="${job.name.replace(/"/g, '&quot;')}" autocomplete="off">
+      </div>
+    `,
+    okLabel: '保存',
+    onConfirm: async () => {
+      const input = document.getElementById('renameJobInput');
+      const n = input ? input.value.trim() : '';
+      if (n) {
+        job.name = n;
+        await persist();
+        renderTable();
+        if (activeJobId) document.getElementById('jobModalTitle').textContent = job.name;
+      }
+    }
+  });
+
+  // 開いた直後に少しだけ待って入力欄にフォーカスを当てる
+  setTimeout(() => {
+    const input = document.getElementById('renameJobInput');
+    if (input) {
+      input.focus();
+      input.select();
+    }
+  }, 50);
 }
 async function toggleJobFixFromModal() { if (activeJobId) { await toggleJobFix(activeJobId); closeJobModal(); } }
 async function toggleJobFix(jobId) {
