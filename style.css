@@ -646,3 +646,43 @@ footer {
 .control-bar span {
   font-size: 17px !important;
 }
+
+/* =========================================================================
+   13. メモ画面・設定画面の文字サイズをAndroid版に合わせて拡大
+   ========================================================================= */
+
+/* コースメモ画面（ボトムシート） */
+.job-routes-text {
+  font-size: 19px !important;
+  line-height: 1.55 !important;
+}
+.job-memo-view {
+  font-size: 21px !important;
+  line-height: 1.6 !important;
+  padding: 14px 0 !important;
+}
+.action-item {
+  font-size: 19px !important;
+  padding: 14px 8px !important;
+  gap: 16px !important;
+}
+.action-item .ico {
+  font-size: 21px !important;
+  width: 26px !important;
+}
+
+/* 設定画面・汎用メモ画面（全画面オーバーレイ） */
+.screen-body {
+  font-size: 17px !important;
+  line-height: 1.65 !important;
+  gap: 16px !important;
+}
+.screen-body button {
+  font-size: 17px !important;
+  padding: 14px 12px !important;
+}
+.screen textarea,
+.screen input[type="text"] {
+  font-size: 18px !important;
+  line-height: 1.6 !important;
+}
