@@ -237,8 +237,8 @@ function renderFooter() {
         <button onclick="shiftOffset(-1)">▲ 上へずらす</button>
         <button onclick="shiftOffset(1)">▼ 下へずらす</button>
       </div>
-      <div style="font-size:13px;color:var(--text-sub);text-align:center;line-height:1.4;padding-top:2px;">
-        人名の基準位置を上下にずらして、現在の担当に合わせてください
+      <div style="font-size:16px;color:var(--text-sub);text-align:center;line-height:1.45;padding-top:4px;">
+        人名の基準位置を上下にずらして、<br>現在の担当に合わせてください
       </div>
     </div>`;
   } else if (activeMode === 'swap') {
@@ -246,10 +246,10 @@ function renderFooter() {
     const scopeLabel = isDayView
       ? '【日表示】選んだ1日だけの交代'
       : '【週表示】一週間まとめての交代';
-    const swapGuide = {
-      temp: '人名をドラッグ＆ドロップ、または2人を順にタップして入れ替えます',
-      sub: '変更したい人名をタップして、代打の名前を入力します',
-      split: '変更したい人名をタップして、前半・後半の2人を入力します'
+     const swapGuide = {
+      temp: '人名をドラッグ＆ドロップ、<br>または2人を順にタップして入れ替えます',
+      sub: '変更したい人名をタップして、<br>代打の名前を入力します',
+      split: '変更したい人名をタップして、<br>前半・後半の2人を入力します'
     }[swapSubMode] || '';
     f.innerHTML = `<div class="control-bar">
       <div class="row">
@@ -261,7 +261,7 @@ function renderFooter() {
         <button class="${swapSubMode==='sub'?'primary':''}" onclick="swapSubMode='sub';swapSource=null;renderFooter();renderTable();">代打交代<br><small>(1人変更)</small></button>
         <button class="${swapSubMode==='split'?'primary':''}" onclick="swapSubMode='split';swapSource=null;renderFooter();renderTable();">途中交代<br><small>(前半後半)</small></button>
       </div>
-      <div style="font-size:13px;color:var(--text-sub);text-align:center;line-height:1.45;padding-top:2px;">
+      <div style="font-size:16px;color:var(--text-sub);text-align:center;line-height:1.45;padding-top:4px;">
         <div style="color:var(--primary);font-weight:bold;">${scopeLabel}</div>
         <div>${swapGuide}</div>
       </div>
@@ -276,8 +276,8 @@ function renderFooter() {
         <button class="danger" onclick="removeLastRow()">－ 最終行を削除</button>
         <button onclick="addRow()">＋ 最下部に追加</button>
       </div>
-      <div style="font-size:13px;color:var(--text-sub);text-align:center;line-height:1.4;padding-top:2px;">
-        表の最下部にコースと担当者を1行追加、または削除します
+      <div style="font-size:16px;color:var(--text-sub);text-align:center;line-height:1.45;padding-top:4px;">
+        表の最下部にコースと担当者を<br>1行追加、または削除します
       </div>
     </div>`;
   } else if (activeMode) {
@@ -289,7 +289,7 @@ function renderFooter() {
     };
     f.innerHTML = `<div class="control-bar">
       <div class="row">
-        <strong style="color:var(--primary);font-size:14px;line-height:1.35;">${msgs[activeMode] || ''}</strong>
+        <strong style="color:var(--primary);font-size:16px;line-height:1.45;">${msgs[activeMode] || ''}</strong>
         ${doneBtn}
       </div>
     </div>`;
