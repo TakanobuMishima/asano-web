@@ -1323,3 +1323,36 @@ header button[title="再読込"] {
 .dialog-bg {
   z-index: 9999 !important;
 }
+
+/* =========================================
+   交代モード用ボトムバーの省スペース化
+   （一番下の「明石」行が隠れないように調整）
+   ========================================= */
+.control-bar {
+  padding: 8px 10px 10px !important; /* 上下の余白を詰める */
+  gap: 4px !important;
+}
+
+.control-bar .row:first-child strong {
+  font-size: 18px !important;
+}
+.control-bar .row:first-child button.primary {
+  font-size: 16px !important;
+  padding: 5px 14px !important;
+}
+
+.control-bar .row button {
+  font-size: 16px !important;
+  padding: 6px 4px !important;   /* ボタンを少し薄くする */
+  line-height: 1.15 !important;
+}
+.control-bar .row button small {
+  font-size: 12px !important;
+}
+
+/* 3段目の説明文を小さく・1〜2行に収める */
+.control-bar > div:last-child {
+  font-size: 13px !important;
+  line-height: 1.25 !important;
+  padding-top: 0 !important;
+}
