@@ -227,7 +227,7 @@ function renderFooter() {
   const f = document.getElementById('footerBar');
   const doneBtn = `<button class="primary" style="flex:0;flex-shrink:0;white-space:nowrap;" onclick="setMode(null)">完了</button>`;
 
-  if (activeMode === 'initial_pos') {
+if (activeMode === 'initial_pos') {
     f.innerHTML = `<div class="control-bar">
       <div class="row">
         <strong style="color:var(--primary)">初期の位置調整</strong>
@@ -280,17 +280,33 @@ function renderFooter() {
         表の最下部にコースと担当者を<br>1行追加、または削除します
       </div>
     </div>`;
-  } else if (activeMode) {
-    const msgs = {
-      week_day: '上の日付枠をタップして週/日表示を切り替えます',
-      stop: '上の日付枠をタップして停止／解除を切り替えます',
-      fix: '左端のコース名をタップして固定／解除します',
-      rename: '左端のコース名をタップして名前を変更します'
-    };
+ } else if (activeMode) {
+    const modeInfo = {
+      week_day: {
+        title: '週 / 日 表示の切替',
+        msg: '上の日付枠をタップして<br>週/日表示を切り替えます'
+      },
+      stop: {
+        title: 'ローテーション停止',
+        msg: '上の日付枠をタップして<br>停止／解除を切り替えます'
+      },
+      fix: {
+        title: 'ローテーション固定',
+        msg: '左端のコース名をタップして<br>固定／解除します'
+      },
+      rename: {
+        title: '名前の変更',
+        msg: '左端のコース名をタップして<br>名前を変更します'
+      }
+    }[activeMode] || { title: '', msg: '' };
+
     f.innerHTML = `<div class="control-bar">
       <div class="row">
-        <strong style="color:var(--primary);font-size:16px;line-height:1.45;">${msgs[activeMode] || ''}</strong>
+        <strong style="color:var(--primary)">${modeInfo.title}</strong>
         ${doneBtn}
+      </div>
+      <div style="font-size:16px;color:var(--text-sub);text-align:center;line-height:1.45;padding-top:4px;">
+        ${modeInfo.msg}
       </div>
     </div>`;
   } else {
