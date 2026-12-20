@@ -333,6 +333,90 @@
     </div>
   </div>
 </div>
+  <!-- 行き先・ルート画面（右スワイプで表示） -->
+<div id="routeScreen" class="screen route-screen">
+  <!-- フォルダ一覧ビュー -->
+  <div id="routeFolderView" class="route-view">
+    <div class="route-header">
+      <div class="route-header-top">
+        <button class="route-back-btn" onclick="closeRouteScreen()">←</button>
+        <h2 class="route-title">行き先・ルート</h2>
+      </div>
+      <div class="route-header-actions">
+        <button class="route-btn-outline" onclick="toggleRouteSortMode('folder')">並び替え</button>
+        <button class="route-btn-outline" onclick="openRouteFolderModal()">＋ フォルダ</button>
+        <button class="route-btn-primary" onclick="openRouteItemModal()">＋ 追加</button>
+      </div>
+    </div>
+    <div class="route-body">
+      <div class="route-section-label">フォルダ（︙で編集・削除）</div>
+      <div id="routeFolderList" class="route-list"></div>
+      <div class="route-section-label" style="margin-top:20px;">未分類の行き先</div>
+      <div id="routeUnassignedList" class="route-list"></div>
+    </div>
+    <div class="route-footer">
+      <button class="route-bottom-btn" onclick="closeRouteScreen()">シフト表に戻る</button>
+    </div>
+  </div>
+
+  <!-- フォルダ内の行き先一覧ビュー -->
+  <div id="routeItemsView" class="route-view" style="display:none;">
+    <div class="route-header">
+      <div class="route-header-top">
+        <button class="route-back-btn" onclick="showRouteFolderView()">←</button>
+        <div>
+          <h2 id="routeCurrentFolderName" class="route-title">フォルダ名</h2>
+          <div class="route-subtitle">フォルダ内の行き先一覧</div>
+        </div>
+      </div>
+      <div class="route-header-actions">
+        <button class="route-btn-outline" onclick="toggleRouteSortMode('item')">並び替え</button>
+        <button class="route-btn-primary" onclick="openRouteItemModal(currentRouteFolderId)">＋ 追加</button>
+      </div>
+    </div>
+    <div class="route-body">
+      <div id="routeFolderItemsList" class="route-list"></div>
+    </div>
+    <div class="route-footer">
+      <button class="route-bottom-btn" onclick="showRouteFolderView()">フォルダ一覧へ戻る</button>
+    </div>
+  </div>
+</div>
+
+<!-- フォルダ追加・編集モーダル -->
+<div id="routeFolderModal" class="modal-bg">
+  <div class="modal-box">
+    <h3 id="routeFolderModalTitle">フォルダを追加</h3>
+    <input type="text" id="routeFolderNameInput" placeholder="例：積み先/配達先" class="route-input">
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal('routeFolderModal')">キャンセル</button>
+      <button class="btn-danger" id="routeFolderDeleteBtn" style="display:none;" onclick="deleteRouteFolder()">削除</button>
+      <button class="btn-primary" onclick="saveRouteFolder()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 行き先追加・編集モーダル -->
+<div id="routeItemModal" class="modal-bg">
+  <div class="modal-box">
+    <h3 id="routeItemModalTitle">行き先を追加</h3>
+    <label class="route-label">名前</label>
+    <input type="text" id="routeItemNameInput" placeholder="例：明石バンニング" class="route-input">
+    <label class="route-label">フォルダ</label>
+    <select id="routeItemFolderSelect" class="route-input"></select>
+    <label class="route-label">目的地（座標 または 地名）</label>
+    <input type="text" id="routeItemDestInput" placeholder="例：35.0819097, 136.0858524 または 上拓植IC" class="route-input">
+    <label class="route-label">経由地（任意）</label>
+    <input type="text" id="routeItemWayInput" placeholder="例：35.0402940, 136.1405240" class="route-input">
+    <label class="route-label">メモ（任意）</label>
+    <input type="text" id="routeItemMemoInput" placeholder="例：スギ薬局を経由" class="route-input">
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal('routeItemModal')">キャンセル</button>
+      <button class="btn-danger" id="routeItemDeleteBtn" style="display:none;" onclick="deleteRouteItem()">削除</button>
+      <button class="btn-primary" onclick="saveRouteItem()">保存</button>
+    </div>
+  </div>
+</div>
   
 <!-- JavaScriptファイルの読み込み -->
 <script src="app.js?v=6"></script>
