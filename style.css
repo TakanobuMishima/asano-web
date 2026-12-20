@@ -790,3 +790,38 @@ header button[title="再読込"] {
   line-height: 1 !important;
   padding: 4px 10px !important;
 }
+
+/* =========================================
+   操作モード用ボトムバー（.control-bar）の拡大・引き締め
+   ========================================= */
+.control-bar {
+  padding: 14px 12px 22px !important; /* 上下を少し広げて張り出しを出す */
+  gap: 6px !important;                /* 各行の隙間を詰める */
+}
+
+/* 1段目：モードタイトルと完了ボタン */
+.control-bar .row:first-child strong {
+  font-size: 20px !important;
+  line-height: 1.2 !important;
+}
+.control-bar .row:first-child button.primary {
+  font-size: 18px !important;
+  padding: 8px 18px !important;
+}
+
+/* 2段目：操作ボタン（上へ/下へ、臨時/代打/途中交代、追加/削除） */
+.control-bar .row button {
+  font-size: 18px !important;
+  padding: 12px 8px !important;
+  line-height: 1.25 !important;
+}
+.control-bar .row button small {
+  font-size: 14px !important;
+}
+
+/* 3段目：最下部の説明文 */
+.control-bar > div:last-child {
+  font-size: 18px !important;
+  line-height: 1.35 !important;
+  padding-top: 2px !important;
+}
