@@ -1317,3 +1317,9 @@ header button[title="再読込"] {
   gap: 10px;
   margin-top: 18px;
 }
+
+/* 確認ダイアログを常に最前面（ルート画面より上）に表示 */
+#confirmDialogBg,
+.dialog-bg {
+  z-index: 9999 !important;
+}
