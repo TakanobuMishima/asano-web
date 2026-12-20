@@ -795,7 +795,7 @@ header button[title="再読込"] {
    操作モード用ボトムバー（.control-bar）の拡大・引き締め
    ========================================= */
 .control-bar {
-  padding: 12px 12px 16px !important; /* 上下を少し広げて張り出しを出す */
+  padding: 6px 12px 8px !important; /* 上下を少し広げて張り出しを出す */
   gap: 4px !important;                /* 各行の隙間を詰める */
 }
 
