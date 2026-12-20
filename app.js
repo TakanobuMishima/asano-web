@@ -1702,7 +1702,10 @@ async function saveRouteFolder() {
 
 function deleteRouteFolder() {
   if (!editingRouteFolderId) return;
-  const f = state.routeFolders.find(x => x.id === editingRouteFolderId);
+  const targetId = editingRouteFolderId;
+  const f = state.routeFolders.find(x => x.id === targetId);
+  closeModal('routeFolderModal'); // ← 先に編集モーダルを閉じる
+
   openConfirmDialog({
     type: 'warn',
     icon: '▲',
@@ -1710,12 +1713,11 @@ function deleteRouteFolder() {
     bodyHtml: `<div>「${escapeHtml(f ? f.name : '')}」を削除しますか？</div><div class="dialog-warn-text">※中の行き先は「未分類」に移動します</div>`,
     okLabel: '削除する',
     onConfirm: async () => {
-      state.routeFolders = state.routeFolders.filter(x => x.id !== editingRouteFolderId);
+      state.routeFolders = state.routeFolders.filter(x => x.id !== targetId);
       state.routeItems.forEach(i => {
-        if (i.folderId === editingRouteFolderId) i.folderId = null;
+        if (i.folderId === targetId) i.folderId = null;
       });
       await persist();
-      closeModal('routeFolderModal');
       renderRouteFolders();
     }
   });
@@ -1776,7 +1778,10 @@ async function saveRouteItem() {
 
 function deleteRouteItem() {
   if (!editingRouteItemId) return;
-  const item = state.routeItems.find(x => x.id === editingRouteItemId);
+  const targetId = editingRouteItemId;
+  const item = state.routeItems.find(x => x.id === targetId);
+  closeModal('routeItemModal'); // ← 先に編集モーダルを閉じる
+
   openConfirmDialog({
     type: 'warn',
     icon: '▲',
@@ -1784,9 +1789,8 @@ function deleteRouteItem() {
     bodyHtml: `<div>「${escapeHtml(item ? (item.name || item.title || '') : '')}」を削除しますか？</div><div class="dialog-warn-strong">元には戻せません</div>`,
     okLabel: '削除する',
     onConfirm: async () => {
-      state.routeItems = state.routeItems.filter(i => i.id !== editingRouteItemId);
+      state.routeItems = state.routeItems.filter(i => i.id !== targetId);
       await persist();
-      closeModal('routeItemModal');
       if (currentRouteFolderId) renderRouteItems(currentRouteFolderId);
       else renderRouteFolders();
     }
