@@ -1667,7 +1667,7 @@ function escapeHtml(str) {
 })();
 
 /* =========================================================================
-   17. 行き先・ルート画面（右スワイプで起動・IndexedDB保存）
+   17. 行き先・ルート画面（修正版：モーダル閉じ対応・戻るボタン対応・表ズレ防止）
    ========================================================================= */
 let currentRouteFolderId = null;
 let editingRouteFolderId = null;
@@ -1682,21 +1682,58 @@ function ensureRouteState() {
   }
 }
 
+/* モーダルを確実に閉じる関数（closeModal 未定義エラー対策） */
+function closeModal(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.remove('active');
+}
+
+/* スマホの「戻る」ボタン対応 */
+window.addEventListener('popstate', () => {
+  const folderModal = document.getElementById('routeFolderModal');
+  const itemModal = document.getElementById('routeItemModal');
+  const routeScreen = document.getElementById('routeScreen');
+
+  if (folderModal && folderModal.classList.contains('active')) {
+    closeModal('routeFolderModal');
+    return;
+  }
+  if (itemModal && itemModal.classList.contains('active')) {
+    closeModal('routeItemModal');
+    return;
+  }
+  if (routeScreen && routeScreen.classList.contains('active')) {
+    if (currentRouteFolderId) {
+      showRouteFolderView(false);
+    } else {
+      closeRouteScreen(false);
+    }
+  }
+});
+
 function openRouteScreen() {
   ensureRouteState();
-  showRouteFolderView();
+  showRouteFolderView(false);
   document.getElementById('routeScreen').classList.add('active');
+  history.pushState({ routeView: 'folders' }, '');
 }
 
-function closeRouteScreen() {
+function closeRouteScreen(fromButton = true) {
   document.getElementById('routeScreen').classList.remove('active');
+  currentRouteFolderId = null;
+  if (fromButton && history.state && history.state.routeView) {
+    history.back();
+  }
 }
 
-function showRouteFolderView() {
+function showRouteFolderView(fromButton = true) {
   currentRouteFolderId = null;
   document.getElementById('routeFolderView').style.display = 'flex';
   document.getElementById('routeItemsView').style.display = 'none';
   renderRouteFolders();
+  if (fromButton && history.state && history.state.routeView === 'items') {
+    history.back();
+  }
 }
 
 function openRouteFolder(folderId) {
@@ -1707,6 +1744,7 @@ function openRouteFolder(folderId) {
   document.getElementById('routeFolderView').style.display = 'none';
   document.getElementById('routeItemsView').style.display = 'flex';
   renderRouteItems(folderId);
+  history.pushState({ routeView: 'items', folderId }, '');
 }
 
 function renderRouteFolders() {
@@ -1741,7 +1779,6 @@ function renderRouteFolders() {
     listEl.appendChild(card);
   });
 
-  // 未分類の行き先
   const unassigned = state.routeItems.filter(i => !i.folderId);
   unassigned.forEach(item => {
     unassignedEl.appendChild(createRouteItemCard(item));
@@ -1906,11 +1943,11 @@ function escapeHtml(str) {
   }[s]));
 }
 
-/* コース名セル（左端列）の右スワイプで行き先・ルート画面を開く */
+/* コース名セル（左端列）の右スワイプ検知（コース名や表を一切動かさない） */
 (() => {
   const SWIPE_X_THRESHOLD = 45;
   const MAX_Y_DRIFT = 35;
-  let startX = 0, startY = 0, targetJobCell = null, swipedRight = false;
+  let startX = 0, startY = 0, tracking = false, swipedRight = false;
 
   document.addEventListener('touchstart', (e) => {
     const td = e.target.closest('#rotTable tbody td.sticky-col');
@@ -1918,45 +1955,40 @@ function escapeHtml(str) {
     if (document.querySelector('.modal-bg.active, .screen.active')) return;
     startX = e.touches[0].clientX;
     startY = e.touches[0].clientY;
-    targetJobCell = td;
+    tracking = true;
     swipedRight = false;
   }, { passive: true });
 
   document.addEventListener('touchmove', (e) => {
-    if (!targetJobCell) return;
+    if (!tracking) return;
     const dx = e.touches[0].clientX - startX;
     const dy = Math.abs(e.touches[0].clientY - startY);
-    if (dy > MAX_Y_DRIFT) { targetJobCell = null; return; }
 
-    // 右スワイプ時は表の横スクロールを止める
+    if (dy > MAX_Y_DRIFT) {
+      tracking = false;
+      return;
+    }
+
+    // 右方向のスワイプ中は表のスクロールを止める（セル自体は動かさない）
     if (dx > 8) {
       if (e.cancelable) e.preventDefault();
-      targetJobCell.style.transition = 'none';
-      targetJobCell.style.transform = `translateX(${Math.min(dx, 70)}px)`;
+      e.stopPropagation();
       if (dx >= SWIPE_X_THRESHOLD) swipedRight = true;
     }
   }, { passive: false });
 
   document.addEventListener('touchend', () => {
-    if (!targetJobCell) return;
-    const td = targetJobCell;
-    targetJobCell = null;
-    td.style.transition = 'transform 0.18s ease';
-    td.style.transform = '';
+    if (!tracking) return;
+    tracking = false;
     if (swipedRight) {
-      const block = (ev) => { ev.stopPropagation(); ev.preventDefault(); };
-      td.addEventListener('click', block, { capture: true, once: true });
-      setTimeout(() => td.removeEventListener('click', block, { capture: true }), 150);
+      swipedRight = false;
       if (navigator.vibrate) navigator.vibrate(25);
       openRouteScreen();
     }
   }, { passive: true });
 
   document.addEventListener('touchcancel', () => {
-    if (targetJobCell) {
-      targetJobCell.style.transition = 'transform 0.18s ease';
-      targetJobCell.style.transform = '';
-      targetJobCell = null;
-    }
+    tracking = false;
+    swipedRight = false;
   }, { passive: true });
 })();
