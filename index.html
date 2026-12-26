@@ -121,8 +121,9 @@
 <!-- =========================================================================
      6. 操作メニュー（ボトムシート）
      ========================================================================= -->
-<div id="menuModal" class="modal-bg" onclick="if(event.target===this) closeMenuModal()">
+  <div id="menuModal" class="modal-bg" onclick="if(event.target===this) closeMenuModal()">
   <div class="modal">
+    <div class="sheet-handle" onclick="closeMenuModal()"></div>
     <h3>操作メニュー</h3>
     <button class="menu-item highlight" onclick="setMode('initial_pos')">
       <span class="t">★ 初期の位置調整（最初に確認）</span>
@@ -134,19 +135,29 @@
     </button>
     <button class="menu-item" onclick="setMode('week_day')">
       <span class="t">週 / 日 表示の切り替え</span>
-      <span class="s">表の上にある日付枠をタップして切り替えます</span>
+      <span class="s">表の上にある日付枠をタップして週表示・日表示を切り替えます</span>
     </button>
     <button class="menu-item" onclick="setMode('stop')">
       <span class="t">ローテーション停止（一週間）</span>
       <span class="s">指定した週のローテーションを休みにします</span>
     </button>
+    <!-- ★追加：人名メモ -->
+    <button class="menu-item" onclick="openPersonListScreen()">
+      <span class="t">人名メモ（メンバー一覧）</span>
+      <span class="s">担当者ごとのメモや画像の確認・編集を行います</span>
+    </button>
     <button class="menu-item" onclick="setMode('fix')">
       <span class="t">ローテーションの固定（コースと人）</span>
-      <span class="s">左のコース名をタップして固定／解除します</span>
+      <span class="s">特定のコースと人を固定します</span>
     </button>
     <button class="menu-item" onclick="setMode('rename')">
       <span class="t">名前を変更（コース名 / 名前）</span>
       <span class="s">コース名や担当者名を編集します</span>
+    </button>
+    <!-- ★追加：順番変更 -->
+    <button class="menu-item" onclick="openSortOrderScreen()">
+      <span class="t">順番変更（コース / 人）</span>
+      <span class="s">並び順を入れ替えます</span>
     </button>
     <button class="menu-item" onclick="setMode('count')">
       <span class="t">コース数の増減</span>
@@ -409,6 +420,54 @@
     <button class="primary" style="width:100%; height:50px; margin-top:8px;" onclick="closeHelpScreen()">
       シフト表に戻る
     </button>
+  </div>
+</div>
+<!-- =========================================================================
+     11. 人名メモ（メンバー一覧）画面
+     ========================================================================= -->
+<div id="personListScreen" class="screen">
+  <header>
+    <button class="icon-btn" onclick="closePersonListScreen()">←</button>
+    <h1>人名メモ（メンバー一覧）</h1>
+  </header>
+  <div class="screen-body" style="gap:10px;">
+    <div id="personListContainer" style="display:flex; flex-direction:column; gap:10px;"></div>
+  </div>
+</div>
+
+<!-- 人名メモ 編集ボトムシート -->
+<div id="personMemoModal" class="modal-bg" onclick="if(event.target===this) closePersonMemoModal()">
+  <div class="modal">
+    <div class="sheet-handle" onclick="closePersonMemoModal()"></div>
+    <h3 id="personMemoTitle" style="font-size:22px;">担当者</h3>
+    <div id="personThumbs" class="thumbs"></div>
+    <textarea id="personMemoEdit" rows="8" style="font-size:20px;line-height:1.5;" placeholder="担当者ごとのメモを入力"></textarea>
+    <div class="row">
+      <button onclick="document.getElementById('personImgInput').click()">画像追加</button>
+      <button class="primary" onclick="savePersonMemo()">保存</button>
+    </div>
+    <button onclick="closePersonMemoModal()">閉じる</button>
+    <input id="personImgInput" type="file" accept="image/*" multiple hidden onchange="handlePersonImages(event)">
+  </div>
+</div>
+
+<!-- =========================================================================
+     12. 順番変更（コース / 人）画面
+     ========================================================================= -->
+<div id="sortOrderScreen" class="screen">
+  <header>
+    <button class="icon-btn" onclick="closeSortOrderScreen()">←</button>
+    <h1>順番変更（コース / 人）</h1>
+  </header>
+  <div class="screen-body" style="gap:12px;">
+    <div class="row">
+      <button id="sortTabJobs" class="primary" onclick="setSortOrderTab('jobs')">コースの順番</button>
+      <button id="sortTabPeople" onclick="setSortOrderTab('people')">人の順番</button>
+    </div>
+    <div style="font-size:14px; color:var(--text-sub);">
+      ↑ ↓ ボタンで並び順を入れ替えます（自動で保存されます）
+    </div>
+    <div id="sortOrderList" style="display:flex; flex-direction:column; gap:8px;"></div>
   </div>
 </div>
   
