@@ -1166,13 +1166,33 @@ function applyImportedJson(json) {
   };
 }
 async function resetToDefault() {
-  try {
-    const res = await fetch('./default_data.json');
-    if (!res.ok) throw new Error();
-    applyImportedJson(await res.json());
-    await persist(); renderFooter(); renderTable(); scrollToThisWeek(); closeSettingsScreen();
-     showNoticeDialog('初期データに戻しました', '完了');
-  } catch { showNoticeDialog('default_data.json が見つかりません', 'エラー', 'warn', '▲'); }
+  openConfirmDialog({
+    type: 'warn',
+    icon: '▲',
+    title: '初期データに戻す',
+    bodyHtml: '現在のデータを破棄して、<br>初期データ（default_data.json）に戻しますか？<div class="dialog-warn-strong">元には戻せません</div>',
+    okLabel: '戻す',
+    onConfirm: async () => {
+      try {
+        const res = await fetch('./default_data.json');
+        if (!res.ok) throw new Error();
+        applyImportedJson(await res.json());
+        await persist();
+        renderFooter();
+        renderTable();
+        scrollToThisWeek();
+        // history.back() を使わず、設定画面を直接閉じる（完了ダイアログが消えるのを防ぐ）
+        document.getElementById('settingsScreen').classList.remove('active');
+        setTimeout(() => {
+          showNoticeDialog('初期データに戻しました', '完了');
+        }, 50);
+      } catch {
+        setTimeout(() => {
+          showNoticeDialog('default_data.json が見つかりません', 'エラー', 'warn', '▲');
+        }, 50);
+      }
+    }
+  });
 }
 
 /* =========================================================================
