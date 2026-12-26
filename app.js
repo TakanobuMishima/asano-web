@@ -761,6 +761,9 @@ function openConfirmDialog({ type, icon, title, bodyHtml, okLabel, onConfirm }) 
   const titleEl = document.getElementById('confirmTitle');
   const bodyEl = document.getElementById('confirmBody');
   const okBtn = document.getElementById('confirmOkBtn');
+   const cancelBtn = document.getElementById('confirmCancelBtn'); // ★追加
+
+  if (cancelBtn) cancelBtn.style.display = ''; // ★追加（通常は表示する）
 
   iconEl.textContent = icon;
   iconEl.className = `dialog-icon ${type}`;
@@ -773,6 +776,20 @@ function openConfirmDialog({ type, icon, title, bodyHtml, okLabel, onConfirm }) 
   pendingConfirmAction = onConfirm;
   bg.classList.add('active');
   pushOverlayState('confirm');
+}
+
+/* OKボタンだけのカスタム通知ダイアログ（alertの代わり） */
+function showNoticeDialog(message, title = 'お知らせ', type = 'add', icon = '') {
+  openConfirmDialog({
+    type,
+    icon,
+    title,
+    bodyHtml: String(message).replace(/\n/g, '<br>'),
+    okLabel: 'OK',
+    onConfirm: null
+  });
+  const cancelBtn = document.getElementById('confirmCancelBtn');
+  if (cancelBtn) cancelBtn.style.display = 'none';
 }
 
 function closeConfirmDialog() {
@@ -1010,7 +1027,7 @@ async function shareBackup() {
     }
   } else {
     // 非対応のブラウザやPCの場合は、通常の保存（ダウンロード）に切り替える
-    alert('このブラウザはファイル直接共有に非対応のため、保存（ダウンロード）します。');
+     showNoticeDialog('このブラウザはファイル直接共有に非対応のため、保存（ダウンロード）します。', 'お知らせ');
     exportBackup();
   }
 }
@@ -1024,7 +1041,7 @@ async function importBackupFile(e) {
 
     // 簡易バリデーション
     if (!data || (!Array.isArray(data.jobs) && !Array.isArray(data.people))) {
-      alert('有効なバックアップJSONファイルではありません。');
+       showNoticeDialog('有効なバックアップJSONファイルではありません。', 'エラー', 'warn', '▲');
       return;
     }
 
@@ -1058,7 +1075,7 @@ async function importBackupFile(e) {
         const useRoute = document.getElementById('chkRestoreRoute')?.checked;
 
         if (!useTable && !useMemo && !useRoute) {
-          alert('読み込む項目が1つも選択されていません。');
+           showNoticeDialog('読み込む項目が1つも選択されていません。', '確認', 'warn', '▲');
           return;
         }
 
@@ -1128,11 +1145,11 @@ async function importBackupFile(e) {
         renderTable();
         scrollToThisWeek();
         closeSettingsScreen();
-        alert('読み込みました');
+         showNoticeDialog('読み込みました', '完了');
       }
     });
   } catch {
-    alert('JSONの読み込みに失敗しました');
+     showNoticeDialog('JSONの読み込みに失敗しました', 'エラー', 'warn', '▲');
   } finally {
     e.target.value = '';
   }
@@ -1154,8 +1171,8 @@ async function resetToDefault() {
     if (!res.ok) throw new Error();
     applyImportedJson(await res.json());
     await persist(); renderFooter(); renderTable(); scrollToThisWeek(); closeSettingsScreen();
-    alert('初期データに戻しました');
-  } catch { alert('default_data.json が見つかりません'); }
+     showNoticeDialog('初期データに戻しました', '完了');
+  } catch { showNoticeDialog('default_data.json が見つかりません', 'エラー', 'warn', '▲'); }
 }
 
 /* =========================================================================
