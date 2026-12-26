@@ -1,4 +1,4 @@
-const CACHE_NAME = 'asanorotation-v1';
+const CACHE_NAME = 'asanorotation-v2';
 const URLS_TO_CACHE = [
   './',
   './index.html',
