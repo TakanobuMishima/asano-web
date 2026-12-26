@@ -1174,7 +1174,7 @@ async function resetToDefault() {
     okLabel: '戻す',
     onConfirm: async () => {
       try {
-        const res = await fetch('./default_data.json');
+        const res = await fetch('./default_data.json?t=' + Date.now(), { cache: 'no-store' });
         if (!res.ok) throw new Error();
         applyImportedJson(await res.json());
         await persist();
