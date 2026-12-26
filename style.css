@@ -1356,3 +1356,46 @@ header button[title="再読込"] {
   line-height: 1.25 !important;
   padding-top: 0 !important;
 }
+
+/* =========================================================================
+   はじめに見てください（リンク & 説明画面カード）
+   ========================================================================= */
+.help-link {
+  color: var(--primary);
+  text-decoration: underline;
+  font-weight: bold;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.help-body {
+  gap: 12px !important;
+  padding-bottom: 28px !important;
+}
+
+.help-card {
+  background: var(--surface);
+  border: 1px solid #3a3a40;
+  border-radius: 12px;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.help-card.highlight {
+  background: rgba(208, 188, 255, 0.12);
+  border: 1.5px solid rgba(208, 188, 255, 0.6);
+}
+
+.help-card-title {
+  color: var(--primary);
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.help-card-text {
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.55;
+}
