@@ -35,7 +35,9 @@
     <table id="rotTable"></table>
   </div>
   <div class="guide-box" id="guideBox">
-    <div class="blink-title">※まず<span class="blink">調整してください</span></div>
+    <div class="blink-title">
+      <a href="javascript:void(0)" class="help-link blink" onclick="openHelpScreen()">はじめに見てください</a>
+    </div>
     <div>コース名をタップで <span class="hl">メモ</span> を表示<br>（文字と画像を保持出来ます）</div>
     <div>コース名を右にスワイプで <span class="hl">画面切替</span></div>
     <div>左上のコースをタップで <span class="hl">保存/復元</span></div>
@@ -332,6 +334,81 @@
       <button class="btn-danger" id="routeItemDeleteBtn" style="display:none;" onclick="deleteRouteItem()">削除</button>
       <button class="btn-primary" onclick="saveRouteItem()">保存</button>
     </div>
+  </div>
+</div>
+<!-- =========================================================================
+     10. はじめに・使い方画面（全画面オーバーレイ）
+     ========================================================================= -->
+<div id="helpScreen" class="screen">
+  <header>
+    <button class="icon-btn" onclick="closeHelpScreen()">←</button>
+    <h1>はじめに・使い方</h1>
+  </header>
+  <div class="screen-body help-body">
+    <div class="help-card highlight">
+      <div class="help-card-title">使い始めの確認</div>
+      <div class="help-card-text">
+        使い始める時は、コースとメンバーの位置がズレていないか確認してください。<br>
+        設定画面（画面左上の「コース」をタップ）の「ファイルから読込」→ ～.jsonファイルを読み込む。もしくは、初期の位置調整から、コースとメンバーの位置を合わせてください。
+      </div>
+    </div>
+
+    <div class="help-card">
+      <div class="help-card-title">自動ローテーション</div>
+      <div class="help-card-text">
+        このアプリは、日曜日の00:00に自動でローテーションします。<br>
+        日付が変わらない時は、画面の引き下げで再読込してください。
+      </div>
+    </div>
+
+    <div class="help-card">
+      <div class="help-card-title">週表示 / 一日表示の切り替え</div>
+      <div class="help-card-text">
+        日付をタップすると、一週間表示と一日表示が切り替わります。
+      </div>
+    </div>
+
+    <div class="help-card">
+      <div class="help-card-title">一週間停止（連休用）</div>
+      <div class="help-card-text">
+        日付を長押しすると、その週のローテーションが一週間停止します。GW、盆、年末年始のときに使用します。
+      </div>
+    </div>
+
+    <div class="help-card">
+      <div class="help-card-title">メンバーの交代</div>
+      <div class="help-card-text">
+        メンバーの交代は３種類用意しています。<br>
+        一週間表示の時は、一週間交代になり、<br>
+        一日表示の時は、一日交代になります。
+      </div>
+    </div>
+
+    <div class="help-card">
+      <div class="help-card-title">安全講習の動画とチェック</div>
+      <div class="help-card-text">
+        画面下部の、動画ボタンから安全講習の動画が開きます。<br>
+        その横のチェックボックスは、１日と１６日に自動でレ点が外れるので、動画の見忘れ防止に使用します。
+      </div>
+    </div>
+
+    <div class="help-card">
+      <div class="help-card-title">保存・復元・共有</div>
+      <div class="help-card-text">
+        表（位置／停止日／交代）、メモ、行き先（Googleマップ連携）は保存と復元ができ、他の人と共有できます。
+      </div>
+    </div>
+
+    <div class="help-card">
+      <div class="help-card-title">Android版とWeb版について</div>
+      <div class="help-card-text">
+        Android版とWeb版があり、Android版とWeb版の操作をできるだけ近づけていますが、再現できない部分もあるので多少使い勝手が違うところがあります。
+      </div>
+    </div>
+
+    <button class="primary" style="width:100%; height:50px; margin-top:8px;" onclick="closeHelpScreen()">
+      シフト表に戻る
+    </button>
   </div>
 </div>
   
