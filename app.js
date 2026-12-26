@@ -962,6 +962,14 @@ async function deleteViewingImage() {
   }
   await persist(); closeImgViewer();
 }
+/* はじめに・使い方画面の開閉 */
+function openHelpScreen() {
+  document.getElementById('helpScreen').classList.add('active');
+  pushOverlayState('help');
+}
+function closeHelpScreen() {
+  closeWithHistory(() => document.getElementById('helpScreen').classList.remove('active'));
+}
 
 /* =========================================================================
    12. 設定画面・バックアップ保存/読込・初期データ復元
@@ -1021,15 +1029,15 @@ async function importBackupFile(e) {
         <div class="restore-check-list">
           <label class="restore-check-item">
             <input type="checkbox" id="chkRestoreTable" checked>
-            <span>表（コース・人・基準日・停止日）</span>
+            <span>表データ ＋ トップバーのメモ</span>
           </label>
           <label class="restore-check-item">
             <input type="checkbox" id="chkRestoreMemo" checked>
-            <span>メモ・画像（コース / 人）</span>
+            <span>コースメモ ＋ 人名メモ（画像含む）</span>
           </label>
           <label class="restore-check-item">
             <input type="checkbox" id="chkRestoreRoute" checked>
-            <span>行き先ルート（高速道路情報）</span>
+            <span>行き先・ルート</span>
           </label>
         </div>
         <div class="dialog-warn-text">※チェックを入れた項目が上書きされます</div>
@@ -1073,6 +1081,10 @@ async function importBackupFile(e) {
           state.people = mergedPeople;
           if (data.stoppedDates) state.stoppedDates = data.stoppedDates;
           if (data.settings) state.settings = { ...state.settings, ...data.settings };
+         　if (data.generalMemo !== undefined) state.generalMemo = data.generalMemo || '';
+          if (Array.isArray(data.generalMemoImagesBase64)) {
+            state.generalMemoImagesBase64 = data.generalMemoImagesBase64;
+          }
         } else {
           state.jobs = state.jobs.map(oj => {
             const nj = newJobMap.get(oj.id);
@@ -1177,6 +1189,10 @@ function closeActiveOverlay() {
   }
   if (document.getElementById('menuModal').classList.contains('active')) {
     document.getElementById('menuModal').classList.remove('active');
+    return true;
+  }
+   if (document.getElementById('helpScreen').classList.contains('active')) {
+    document.getElementById('helpScreen').classList.remove('active');
     return true;
   }
    if (activeMode) {
