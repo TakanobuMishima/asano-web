@@ -1173,7 +1173,15 @@ async function resetToDefault() {
     bodyHtml: '現在のデータを破棄して、<br>初期データ（default_data.json）に戻しますか？<div class="dialog-warn-strong">元には戻せません</div>',
     okLabel: '戻す',
     onConfirm: async () => {
+      // 1. すぐに「読み込み中...」を表示して他の操作をブロックする
+      setTimeout(() => {
+        showNoticeDialog('初期データを読み込んでいます...\nそのまま少しお待ちください。', '読み込み中');
+        const okBtn = document.getElementById('confirmOkBtn');
+        if (okBtn) okBtn.style.display = 'none';
+      }, 30);
+
       try {
+        // 2. 最新の default_data.json を取得して反映
         const res = await fetch('./default_data.json?t=' + Date.now(), { cache: 'no-store' });
         if (!res.ok) throw new Error();
         applyImportedJson(await res.json());
@@ -1181,15 +1189,16 @@ async function resetToDefault() {
         renderFooter();
         renderTable();
         scrollToThisWeek();
-        // history.back() を使わず、設定画面を直接閉じる（完了ダイアログが消えるのを防ぐ）
+
+        // 3. 設定画面を閉じて、「完了（OK）」ダイアログに切り替える
         document.getElementById('settingsScreen').classList.remove('active');
-        setTimeout(() => {
-          showNoticeDialog('初期データに戻しました', '完了');
-        }, 50);
+        const okBtn = document.getElementById('confirmOkBtn');
+        if (okBtn) okBtn.style.display = '';
+        showNoticeDialog('初期データに戻しました', '完了');
       } catch {
-        setTimeout(() => {
-          showNoticeDialog('default_data.json が見つかりません', 'エラー', 'warn', '▲');
-        }, 50);
+        const okBtn = document.getElementById('confirmOkBtn');
+        if (okBtn) okBtn.style.display = '';
+        showNoticeDialog('default_data.json が見つかりません', 'エラー', 'warn', '▲');
       }
     }
   });
