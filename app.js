@@ -942,9 +942,14 @@ function handleMemoImages(e) {
 
 function openImgViewer(type, id, idx) {
   viewingTarget = { type, id, idx };
-  const b64 = type === 'general'
-    ? state.generalMemoImagesBase64[idx]
-    : state.jobs.find(j => j.id === id)?.imagesBase64[idx];
+  let b64 = null;
+  if (type === 'general') {
+    b64 = state.generalMemoImagesBase64[idx];
+  } else if (type === 'person') {
+    b64 = state.people.find(p => p.id === id)?.imagesBase64?.[idx];
+  } else {
+    b64 = state.jobs.find(j => j.id === id)?.imagesBase64?.[idx];
+  }
   if (!b64) return;
   document.getElementById('imgViewerImg').src = `data:image/jpeg;base64,${b64}`;
   document.getElementById('imgViewer').classList.add('active');
@@ -955,6 +960,10 @@ async function deleteViewingImage() {
   if (viewingTarget.type === 'general') {
     state.generalMemoImagesBase64.splice(viewingTarget.idx, 1);
     renderMemoThumbs();
+  } else if (viewingTarget.type === 'person') {
+    const p = state.people.find(x => x.id === viewingTarget.id);
+    if (p && p.imagesBase64) p.imagesBase64.splice(viewingTarget.idx, 1);
+    renderPersonThumbs();
   } else {
     const job = state.jobs.find(j => j.id === viewingTarget.id);
     if (job) job.imagesBase64.splice(viewingTarget.idx, 1);
@@ -1159,6 +1168,19 @@ function pushOverlayState(name) {
 }
 
 function closeActiveOverlay() {
+   if (document.getElementById('personMemoModal').classList.contains('active')) {
+    document.getElementById('personMemoModal').classList.remove('active');
+    activePersonId = null;
+    return true;
+  }
+  if (document.getElementById('personListScreen').classList.contains('active')) {
+    document.getElementById('personListScreen').classList.remove('active');
+    return true;
+  }
+  if (document.getElementById('sortOrderScreen').classList.contains('active')) {
+    document.getElementById('sortOrderScreen').classList.remove('active');
+    return true;
+  }
    if (document.getElementById('confirmDialogBg').classList.contains('active')) {
     document.getElementById('confirmDialogBg').classList.remove('active');
     pendingConfirmAction = null;
@@ -1866,3 +1888,185 @@ function escapeHtml(str) {
     swipedRight = false;
   }, { passive: true });
 })();
+
+/* =========================================================================
+   18. 人名メモ（メンバー一覧）
+   ========================================================================= */
+let activePersonId = null;
+
+function openPersonListScreen() {
+  document.getElementById('menuModal').classList.remove('active');
+  renderPersonList();
+  document.getElementById('personListScreen').classList.add('active');
+  if (history.state && history.state.overlay === 'menu') {
+    history.replaceState({ overlay: 'personList' }, '');
+  } else {
+    pushOverlayState('personList');
+  }
+}
+
+function closePersonListScreen() {
+  closeWithHistory(() => {
+    document.getElementById('personListScreen').classList.remove('active');
+  });
+}
+
+function renderPersonList() {
+  const el = document.getElementById('personListContainer');
+  if (!el) return;
+  const people = [...state.people].sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
+  el.innerHTML = people.map(p => {
+    const memoPreview = p.memo ? escapeHtml(p.memo.split('\n')[0]) : '（メモなし）';
+    const imgCount = (p.imagesBase64 || []).length;
+    const imgBadge = imgCount > 0 ? ` / 画像 ${imgCount}枚` : '';
+    return `
+      <div class="route-folder-card" onclick="openPersonMemoModal(${p.id})">
+        <div class="route-folder-left">
+          <span class="route-folder-icon">👤</span>
+          <div>
+            <div class="route-folder-name">${escapeHtml(p.name)}</div>
+            <div class="route-folder-count">${memoPreview}${imgBadge}</div>
+          </div>
+        </div>
+        <span style="color:var(--text-sub); font-size:20px;">›</span>
+      </div>
+    `;
+  }).join('');
+}
+
+function openPersonMemoModal(personId) {
+  activePersonId = personId;
+  const p = state.people.find(x => x.id === personId);
+  if (!p) return;
+  document.getElementById('personMemoTitle').textContent = p.name;
+  document.getElementById('personMemoEdit').value = p.memo || '';
+  renderPersonThumbs();
+  document.getElementById('personMemoModal').classList.add('active');
+  pushOverlayState('personMemo');
+}
+
+function closePersonMemoModal() {
+  closeWithHistory(() => {
+    document.getElementById('personMemoModal').classList.remove('active');
+    activePersonId = null;
+  });
+}
+
+function renderPersonThumbs() {
+  const p = state.people.find(x => x.id === activePersonId);
+  const imgs = p?.imagesBase64 || [];
+  const el = document.getElementById('personThumbs');
+  if (!el) return;
+  el.style.display = imgs.length ? 'flex' : 'none';
+  el.innerHTML = imgs.map((b64, i) => `
+    <div style="position:relative; display:inline-block; flex-shrink:0;">
+      <img src="data:image/jpeg;base64,${b64}" onclick="openImgViewer('person', ${activePersonId}, ${i})" style="display:block;">
+      <button onclick="event.stopPropagation(); deletePersonImage(${i})" style="position:absolute; top:2px; right:2px; width:24px; height:24px; padding:0; border-radius:50%; background:rgba(0,0,0,0.75); color:#fff; border:1px solid #fff; font-size:14px; line-height:1;">×</button>
+    </div>
+  `).join('');
+}
+
+async function deletePersonImage(idx) {
+  const p = state.people.find(x => x.id === activePersonId);
+  if (!p || !p.imagesBase64) return;
+  p.imagesBase64.splice(idx, 1);
+  await persist();
+  renderPersonThumbs();
+  renderPersonList();
+}
+
+function handlePersonImages(e) {
+  const targetId = activePersonId;
+  const p = state.people.find(x => x.id === targetId);
+  if (!p) return;
+  const files = Array.from(e.target.files || []);
+  if (!files.length) return;
+  files.forEach(file => {
+    const r = new FileReader();
+    r.onload = async () => {
+      if (!p.imagesBase64) p.imagesBase64 = [];
+      p.imagesBase64.push(String(r.result).split(',')[1]);
+      await persist();
+      if (activePersonId === targetId) renderPersonThumbs();
+      renderPersonList();
+    };
+    r.readAsDataURL(file);
+  });
+  e.target.value = '';
+}
+
+async function savePersonMemo() {
+  const p = state.people.find(x => x.id === activePersonId);
+  if (!p) return;
+  p.memo = document.getElementById('personMemoEdit').value;
+  await persist();
+  renderPersonList();
+  closePersonMemoModal();
+}
+
+/* =========================================================================
+   19. 順番変更（コース / 人）
+   ========================================================================= */
+let sortOrderTab = 'jobs';
+
+function openSortOrderScreen() {
+  document.getElementById('menuModal').classList.remove('active');
+  sortOrderTab = 'jobs';
+  setSortOrderTab('jobs');
+  document.getElementById('sortOrderScreen').classList.add('active');
+  if (history.state && history.state.overlay === 'menu') {
+    history.replaceState({ overlay: 'sortOrder' }, '');
+  } else {
+    pushOverlayState('sortOrder');
+  }
+}
+
+function closeSortOrderScreen() {
+  closeWithHistory(() => {
+    document.getElementById('sortOrderScreen').classList.remove('active');
+  });
+}
+
+function setSortOrderTab(tab) {
+  sortOrderTab = tab;
+  document.getElementById('sortTabJobs').className = tab === 'jobs' ? 'primary' : '';
+  document.getElementById('sortTabPeople').className = tab === 'people' ? 'primary' : '';
+  renderSortOrderList();
+}
+
+function renderSortOrderList() {
+  const el = document.getElementById('sortOrderList');
+  if (!el) return;
+  const list = (sortOrderTab === 'jobs' ? state.jobs : state.people)
+    .slice()
+    .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
+
+  el.innerHTML = list.map((item, idx) => `
+    <div class="route-folder-card" style="padding:12px 16px;">
+      <div class="route-folder-name">${escapeHtml(item.name)}</div>
+      <div style="display:flex; gap:8px;">
+        <button ${idx === 0 ? 'disabled style="opacity:0.3;"' : ''} onclick="moveSortItem(${idx}, -1)">↑</button>
+        <button ${idx === list.length - 1 ? 'disabled style="opacity:0.3;"' : ''} onclick="moveSortItem(${idx}, 1)">↓</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function moveSortItem(idx, dir) {
+  const arr = (sortOrderTab === 'jobs' ? state.jobs : state.people)
+    .slice()
+    .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
+  const to = idx + dir;
+  if (to < 0 || to >= arr.length) return;
+  const tmp = arr[idx];
+  arr[idx] = arr[to];
+  arr[to] = tmp;
+  arr.forEach((item, i) => { item.sortOrder = i; });
+
+  if (sortOrderTab === 'jobs') state.jobs = arr;
+  else state.people = arr;
+
+  await persist();
+  renderSortOrderList();
+  renderTable();
+}
