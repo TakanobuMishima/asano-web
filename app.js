@@ -1184,7 +1184,8 @@ async function resetToDefault() {
         // 2. 最新の default_data.json を取得して反映
         const res = await fetch('./default_data.json?t=' + Date.now(), { cache: 'no-store' });
         if (!res.ok) throw new Error();
-        applyImportedJson(await res.json());
+        const data = await res.json(); // ★変更：いったん data に入れる
+        applyImportedJson(data);       // ★変更：data を渡す
         await persist();
         renderFooter();
         renderTable();
@@ -1194,7 +1195,9 @@ async function resetToDefault() {
         document.getElementById('settingsScreen').classList.remove('active');
         const okBtn = document.getElementById('confirmOkBtn');
         if (okBtn) okBtn.style.display = '';
-        showNoticeDialog('初期データに戻しました', '完了');
+        const jobCount = Array.isArray(data.jobs) ? data.jobs.length : 0;         // ★追加
+        const peopleCount = Array.isArray(data.people) ? data.people.length : 0;  // ★追加
+        showNoticeDialog(`初期データに戻しました\n（コース:${jobCount} / 人:${peopleCount}）`, '完了'); // ★変更
       } catch {
         const okBtn = document.getElementById('confirmOkBtn');
         if (okBtn) okBtn.style.display = '';
