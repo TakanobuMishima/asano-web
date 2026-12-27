@@ -393,8 +393,22 @@ async function changeScale(d) {
   renderTable();
   updateSettingsScaleLabel();
 }
+/* 画面の「縦の高さ」に全コースがピッタリ収まる倍率を自動計算する */
+function getAutoFitVerticalScale() {
+  const mainEl = document.getElementById('mainArea') || document.querySelector('main');
+  const availableH = mainEl ? mainEl.clientHeight : (window.innerHeight - 200);
+  const jobCount = Math.max(1, state.jobs.length);
+
+  // style.css の基準高さ（日付ヘッダー 54px + コース行 58px × コース数）
+  const baseTotalH = 54 + (58 * jobCount);
+  // 下が切れないよう、少し余裕（12px）を引いて計算
+  const autoScale = (availableH - 12) / baseTotalH;
+
+  return Math.min(1.1, Math.max(0.5, Number(autoScale.toFixed(2))));
+}
+
 async function resetScale() {
-  state.settings.tableScale = 1.0;
+  state.settings.tableScale = getAutoFitVerticalScale();
   await persist();
   renderTable();
   updateSettingsScaleLabel();
