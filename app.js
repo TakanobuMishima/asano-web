@@ -1162,7 +1162,9 @@ function applyImportedJson(json) {
     tempAssignments: json.tempAssignments || [],
     settings: Object.assign({ globalOffset: 0, baseDate: '2024-04-07', tableScale: 1.0, videoChecked: false }, json.settings || {}),
     generalMemo: json.generalMemo || '',
-    generalMemoImagesBase64: json.generalMemoImagesBase64 || []
+    generalMemoImagesBase64: json.generalMemoImagesBase64 || [],
+    routeFolders: json.spotFolders || json.routeFolders || [],
+    routeItems: json.spots || json.routeItems || []
   };
 }
 async function resetToDefault() {
