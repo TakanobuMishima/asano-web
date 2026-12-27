@@ -416,6 +416,7 @@ async function resetScale() {
   await persist();
   renderTable();
   updateSettingsScaleLabel();
+  scrollToThisWeek();
 }
 function updateSettingsScaleLabel() {
   const el = document.getElementById('settingsScaleLabel');
