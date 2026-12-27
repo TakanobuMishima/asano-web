@@ -1401,66 +1401,14 @@ header button[title="再読込"] {
 }
 
 /* =========================================================================
-   倍率（--scale）をトップバー・フッター・ガイドにも適用 & 折り返し防止
+   トップバー・フッターの折り返し防止（サイズは固定し、表のみ倍率変更）
    ========================================================================= */
-
-/* 1. トップバー（ヘッダー） */
-header {
-  padding: calc(10px * var(--scale)) calc(12px * var(--scale)) !important;
-  gap: calc(6px * var(--scale)) !important;
-}
-header h1 {
-  font-size: calc(25px * var(--scale)) !important;
-  white-space: nowrap !important; /* 「浅野便」の改行を防止 */
-}
-header .ver {
-  font-size: calc(15px * var(--scale)) !important;
-  white-space: nowrap !important;
-}
-header button {
-  font-size: calc(17px * var(--scale)) !important;
-  padding: calc(6px * var(--scale)) calc(12px * var(--scale)) !important;
-  white-space: nowrap !important; /* 「メモ」の改行を防止 */
-}
-header button[title="再読込"] {
-  font-size: calc(28px * var(--scale)) !important;
-  padding: calc(4px * var(--scale)) calc(8px * var(--scale)) !important;
-}
-header button.scale-btn {
-  font-size: calc(16px * var(--scale)) !important;
-  padding: calc(4px * var(--scale)) calc(9px * var(--scale)) !important;
-  white-space: nowrap !important;
-}
-
-/* 2. 画面下部の操作ガイド */
-.guide-box {
-  font-size: calc(20px * var(--scale)) !important;
-  line-height: 1.65 !important;
-  padding: calc(14px * var(--scale)) calc(10px * var(--scale)) calc(20px * var(--scale)) !important;
-}
-.guide-box .blink-title,
-.guide-box .help-link {
-  font-size: calc(22px * var(--scale)) !important;
-}
-.mini-scale {
-  font-size: calc(16px * var(--scale)) !important;
-}
-.mini-date {
-  font-size: calc(14px * var(--scale)) !important;
-}
-
-/* 3. フッター（動画・視聴済・操作一覧ボタン） */
-footer {
-  padding: calc(10px * var(--scale)) calc(12px * var(--scale)) calc(12px * var(--scale)) !important;
-  gap: calc(8px * var(--scale)) !important;
-}
+header h1,
+header .ver,
+header button,
+header button.scale-btn,
 .video-btn,
-.check-wrap {
-  font-size: calc(20px * var(--scale)) !important;
-  white-space: nowrap !important;
-}
+.check-wrap,
 .menu-main-btn {
-  height: calc(50px * var(--scale)) !important;
-  font-size: calc(21px * var(--scale)) !important;
   white-space: nowrap !important;
 }
