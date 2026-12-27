@@ -298,7 +298,7 @@ if (activeMode === 'initial_pos') {
       },
       rename: {
         title: '名前の変更',
-        msg: '左端のコース名をタップして<br>名前を変更します'
+        msg: '左端のコース名、または人名をタップして<br>名前を変更します'
       }
     }[activeMode] || { title: '', msg: '' };
 
@@ -529,6 +529,53 @@ function renameJobPrompt(jobId = activeJobId) {
     }
   }, 50);
 }
+function renamePersonPrompt(dStr, rIdx, isWeekly) {
+  const jobs = [...state.jobs].sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
+  const people = [...state.people].sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
+  const sunStr = fmtDate(prevSunday(parseDate(dStr)));
+  const off = calculateOffset(parseDate(sunStr), state.settings.baseDate, new Set(state.stoppedDates), state.settings.globalOffset);
+  const baseList = generateRotatedList(jobs, people, off);
+
+  const key = isWeekly ? `W_${sunStr}` : dStr;
+  const job = jobs[rIdx];
+  const t = state.tempAssignments.find(x => x.date === key && x.jobId === job.id);
+  const person = (t && !t.isUnassigned && !t.customName)
+    ? people.find(p => p.id === t.personId)
+    : baseList[rIdx];
+
+  if (!person) return;
+
+  openConfirmDialog({
+    type: 'add',
+    icon: '',
+    title: '担当者名の編集',
+    bodyHtml: `
+      <div class="outlined-field">
+        <span class="outlined-label">担当者名</span>
+        <input id="renamePersonInput" type="text" value="${person.name.replace(/"/g, '&quot;')}" autocomplete="off">
+      </div>
+    `,
+    okLabel: '保存',
+    onConfirm: async () => {
+      const input = document.getElementById('renamePersonInput');
+      const n = input ? input.value.trim() : '';
+      if (n) {
+        person.name = n;
+        await persist();
+        renderTable();
+      }
+    }
+  });
+
+  setTimeout(() => {
+    const input = document.getElementById('renamePersonInput');
+    if (input) {
+      input.focus();
+      input.select();
+    }
+  }, 50);
+}
+
 async function toggleJobFixFromModal() { if (activeJobId) { await toggleJobFix(activeJobId); closeJobModal(); } }
 async function toggleJobFix(jobId) {
   const job = state.jobs.find(j => j.id === jobId);
@@ -675,6 +722,10 @@ document.addEventListener('touchstart', (e) => {
    ========================================================================= */
 async function onCellClick(dStr, jobId, rIdx, isWeekly) {
   if (suppressNextClick) return;
+  if (activeMode === 'rename') {
+    renamePersonPrompt(dStr, rIdx, isWeekly);
+    return;
+  }
   if (activeMode === 'swap' && swapSubMode === 'temp') {
     if (!swapSource || swapSource.dStr !== dStr) { swapSource = { dStr, jobId, rIdx, isWeekly }; renderTable(); return; }
     if (swapSource.rIdx === rIdx) { swapSource = null; renderTable(); return; }
