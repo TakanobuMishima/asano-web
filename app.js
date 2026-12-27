@@ -1395,14 +1395,19 @@ closeImgViewer = function() { closeWithHistory(() => { document.getElementById('
    ========================================================================= */
 (async () => {
   const saved = await idbGet('main');
-  if (saved) state = saved;
-  else {
+  if (saved) {
+    state = saved;
+  } else {
     try {
       const res = await fetch('./default_data.json');
-      if (res.ok) { applyImportedJson(await res.json()); await persist(); }
+      if (res.ok) { applyImportedJson(await res.json()); }
     } catch {}
   }
   renderFooter();
+  if (!saved) {
+    state.settings.tableScale = getAutoFitVerticalScale();
+    await persist();
+  }
   renderTable();
   scrollToThisWeek();
 })();
