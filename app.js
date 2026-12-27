@@ -2213,3 +2213,63 @@ async function moveSortItem(idx, dir) {
   renderSortOrderList();
   renderTable();
 }
+
+/* =========================================================================
+   20. 2本指ピンチイン・ピンチアウトでの拡大・縮小
+   ========================================================================= */
+(() => {
+  const target = document.getElementById('tableWrap');
+  if (!target) return;
+
+  let startDist = 0;
+  let startScale = 1.0;
+  let isPinching = false;
+
+  const getDistance = (t1, t2) =>
+    Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+
+  target.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 2) {
+      isPinching = true;
+      startDist = getDistance(e.touches[0], e.touches[1]);
+      startScale = state.settings.tableScale || 1.0;
+      // 1本指の長押しドラッグが誤発動しないように解除
+      if (typeof longPressTimer !== 'undefined' && longPressTimer) {
+        clearTimeout(longPressTimer);
+        longPressTimer = null;
+      }
+    }
+  }, { passive: true });
+
+  target.addEventListener('touchmove', (e) => {
+    if (!isPinching || e.touches.length !== 2) return;
+    e.preventDefault(); // ブラウザ側のスクロール・ズームを止める
+
+    const currentDist = getDistance(e.touches[0], e.touches[1]);
+    if (startDist <= 0) return;
+
+    const rawScale = startScale * (currentDist / startDist);
+    // 範囲を 0.5倍 〜 1.3倍 に制限（changeScale と同じ範囲）
+    const nextScale = Math.min(1.3, Math.max(0.5, Number(rawScale.toFixed(2))));
+
+    state.settings.tableScale = nextScale;
+    document.documentElement.style.setProperty('--scale', nextScale);
+    const scaleBtn = document.getElementById('scaleBtn');
+    if (scaleBtn) scaleBtn.textContent = `×${nextScale.toFixed(1)}`;
+  }, { passive: false });
+
+  const endPinch = async (e) => {
+    if (!isPinching || e.touches.length >= 2) return;
+    isPinching = false;
+    // 小数第1位で丸めて保存＆表示を更新
+    state.settings.tableScale = Number((state.settings.tableScale || 1.0).toFixed(1));
+    await persist();
+    renderTable();
+    if (typeof updateSettingsScaleLabel === 'function') {
+      updateSettingsScaleLabel();
+    }
+  };
+
+  target.addEventListener('touchend', endPinch, { passive: true });
+  target.addEventListener('touchcancel', endPinch, { passive: true });
+})();
