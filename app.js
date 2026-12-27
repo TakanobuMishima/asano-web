@@ -52,7 +52,9 @@ let state = {
   tempAssignments: [],
   settings: { globalOffset: 0, baseDate: '2024-04-07', tableScale: 1.0, videoChecked: false },
   generalMemo: '',
-  generalMemoImagesBase64: []
+  generalMemoImagesBase64: [],
+  routeFolders: [],
+  routeItems: []
 };
 let expandedWeeks = new Set(); // 日表示に展開している週（日曜日の日付文字列）
 let activeMode = null;         // 現在の操作モード（null / initial_pos / swap / stop / fix / rename / count）
