@@ -132,10 +132,9 @@ function renderTable() {
     if (!tempMap[t.date]) tempMap[t.date] = {};
     tempMap[t.date][t.jobId] = t;
   }
-
-  // 表示する列（-12週〜+24週）を作成
+  // 表示する列（-52週〜+52週）を作成
   const cols = [];
-  for (let w = -12; w <= 24; w++) {
+  for (let w = -52; w <= 52; w++) {
     const sun = addDays(thisSun, w * 7);
     const sunStr = fmtDate(sun);
     if (expandedWeeks.has(sunStr)) {
