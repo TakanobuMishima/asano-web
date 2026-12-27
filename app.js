@@ -353,7 +353,11 @@ function closeMenuModal() { document.getElementById('menuModal').classList.remov
 
 function scrollToThisWeek() {
   const th = document.querySelector('thead th.this-week');
-  if (th) document.getElementById('tableWrap').scrollLeft = Math.max(0, th.offsetLeft - 72);
+  const stickyTh = document.querySelector('thead th.sticky-col');
+  if (th && stickyTh) {
+    // 固定の 72 ではなく、現在の倍率での「コース」列の実際の幅を引く
+    document.getElementById('tableWrap').scrollLeft = Math.max(0, th.offsetLeft - stickyTh.offsetWidth);
+  }
 }
 function reloadToThisWeek() {
   expandedWeeks.clear();
