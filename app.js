@@ -1408,31 +1408,36 @@ closeImgViewer = function() { closeWithHistory(() => { document.getElementById('
 })();
 
 /* =========================================================================
-   16. ボトムシート（コースメモ）のハンドル「タップ / 下スワイプ」で閉じる
+16. ボトムシート共通：ハンドル付近の「タップ / 下スワイプ」で閉じる
    ========================================================================= */
-(() => {
-  const jobModalBg = document.getElementById('jobModal');
-  const sheet = jobModalBg?.querySelector('.modal');
-  const handle = jobModalBg?.querySelector('.sheet-handle');
-  const titleEl = document.getElementById('jobModalTitle');
-  if (!jobModalBg || !sheet || !handle) return;
+function attachBottomSheetSwipe(modalId, closeFn) {
+  const modalBg = document.getElementById(modalId);
+  const sheet = modalBg?.querySelector('.modal');
+  const handle = modalBg?.querySelector('.sheet-handle');
+  if (!modalBg || !sheet) return;
 
   let startY = 0;
   let currentY = 0;
   let dragging = false;
   let moved = false;
-  const CLOSE_THRESHOLD = 90; // この距離(px)以上下げて離すと閉じる
+  const CLOSE_THRESHOLD = 90; // 下に90px以上引いて離すと閉じる
 
-  // 1. ハンドルのタップで閉じる
-  handle.addEventListener('click', () => {
-    if (!moved) closeJobModal();
-  });
+  // 1. ハンドルをタップしたら閉じる
+  if (handle) {
+    handle.addEventListener('click', () => {
+      if (!moved) closeFn();
+    });
+  }
 
-  // 2. ハンドルまたはタイトル部分を掴んで下にスワイプ
+  // 2. ハンドル付近〜タイトル付近、または中身の最上部で下にスワイプ
   const onStart = (e) => {
-    // タイトルより上（ハンドル含む）を触った時だけ反応
-    if (e.target !== handle && e.target !== titleEl) return;
-    startY = e.touches[0].clientY;
+    const touch = e.touches[0];
+    const sheetTop = sheet.getBoundingClientRect().top;
+    const isNearTop = (touch.clientY - sheetTop) <= 80; // 上端から80px以内（バー＆タイトル付近）
+    const isScrolledTop = sheet.scrollTop <= 0;
+
+    if (!isNearTop && !isScrolledTop) return;
+    startY = touch.clientY;
     currentY = 0;
     dragging = true;
     moved = false;
@@ -1442,8 +1447,15 @@ closeImgViewer = function() { closeWithHistory(() => { document.getElementById('
   const onMove = (e) => {
     if (!dragging) return;
     const deltaY = e.touches[0].clientY - startY;
+
+    // 上方向にスワイプ（通常のリストスクロール）ならドラッグ解除
+    if (deltaY < 0) {
+      dragging = false;
+      sheet.style.transform = '';
+      return;
+    }
+
     if (deltaY > 6) moved = true;
-    // 上には動かさず、下に引いた分だけシートをスライドさせる
     if (deltaY > 0) {
       e.preventDefault();
       currentY = deltaY;
@@ -1457,14 +1469,12 @@ closeImgViewer = function() { closeWithHistory(() => { document.getElementById('
     sheet.style.transition = 'transform 0.2s ease';
 
     if (currentY >= CLOSE_THRESHOLD) {
-      // 下にスライドさせながら閉じる
       sheet.style.transform = 'translateY(100%)';
       setTimeout(() => {
-        closeJobModal();
+        closeFn();
         sheet.style.transform = '';
       }, 180);
     } else {
-      // 少しだけ引いた場合は元の位置にスッと戻す
       sheet.style.transform = '';
     }
     currentY = 0;
@@ -1474,7 +1484,13 @@ closeImgViewer = function() { closeWithHistory(() => { document.getElementById('
   sheet.addEventListener('touchmove', onMove, { passive: false });
   sheet.addEventListener('touchend', onEnd, { passive: true });
   sheet.addEventListener('touchcancel', onEnd, { passive: true });
-})();
+}
+
+// 各ボトムシートに適用
+attachBottomSheetSwipe('jobModal', closeJobModal);
+attachBottomSheetSwipe('menuModal', closeMenuModal);
+attachBottomSheetSwipe('cellModal', closeCellModal);
+attachBottomSheetSwipe('personMemoModal', closePersonMemoModal);
 
 
 /* =========================================================================
