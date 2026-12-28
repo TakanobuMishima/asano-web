@@ -1177,6 +1177,7 @@ async function importBackupFile(e) {
           state.jobs = mergedJobs;
           state.people = mergedPeople;
           if (data.stoppedDates) state.stoppedDates = data.stoppedDates;
+         　if (Array.isArray(data.tempAssignments)) state.tempAssignments = data.tempAssignments;
           if (data.settings) state.settings = { ...state.settings, ...data.settings };
          　if (data.generalMemo !== undefined) state.generalMemo = data.generalMemo || '';
           if (Array.isArray(data.generalMemoImagesBase64)) {
