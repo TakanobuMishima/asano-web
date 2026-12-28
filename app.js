@@ -1190,7 +1190,7 @@ async function importBackupFile(e) {
               ...oj,
               memo: useMemo ? (nj.memo ?? '') : (oj.memo ?? ''),
               imagesBase64: useMemo ? (nj.imagesBase64 ?? []) : (oj.imagesBase64 ?? []),
-              highwayRoutes: useRoute ? (nj.highwayRoutes ?? '') : (oj.highwayRoutes ?? '')
+              highwayRoutes: useMemo ? (nj.highwayRoutes ?? '') : (oj.highwayRoutes ?? '')
             };
           });
           state.people = state.people.map(op => {
