@@ -1074,7 +1074,7 @@ function closeHelpScreen() {
 function openSettingsScreen() { document.getElementById('settingsScreen').classList.add('active'); updateSettingsScaleLabel(); }
 function closeSettingsScreen() { document.getElementById('settingsScreen').classList.remove('active'); }
 function exportBackup() {
-  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const blob = new Blob([JSON.stringify({ ...state, spotFolders: state.routeFolders || [], spots: state.routeItems || [] }, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = `浅野便_web_${fmtDate(new Date())}.json`;
@@ -1082,7 +1082,7 @@ function exportBackup() {
 }
 async function shareBackup() {
   const fileName = `浅野便_web_${fmtDate(new Date())}.json`;
-  const jsonStr = JSON.stringify(state, null, 2);
+  const jsonStr = JSON.stringify({ ...state, spotFolders: state.routeFolders || [], spots: state.routeItems || [] }, null, 2);
   const blob = new Blob([jsonStr], { type: 'application/json' });
   const file = new File([blob], fileName, { type: 'application/json' });
 
