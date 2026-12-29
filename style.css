@@ -1438,16 +1438,18 @@ header button.scale-btn,
   opacity: 0.96;
 }
 
-/* 移動元（元の位置）のセル：裏の人名を隠したまま薄く表示 */
-#rotTable tbody td.sticky-col.dragging-job-source {
+/* 移動元（元の位置）のセル：点線枠＋少し薄い文字（人の移動と同じ） */
+#rotTable tbody td.sticky-col.dragging-job-source,
+#rotTable tbody td.dragging-source {
   background-color: #2b2930 !important;
-  color: rgba(255, 255, 255, 0.35) !important;
-  outline: 2px dashed rgba(208, 188, 255, 0.5);
+  color: rgba(255, 255, 255, 0.85) !important;
+  outline: 2px dashed rgba(208, 188, 255, 0.7);
   outline-offset: -2px;
 }
 
-/* 移動先（ターゲット）の枠：黄色い太枠＋明るい背景でハッキリ表示 */
-#rotTable tbody td.sticky-col.drop-job-target {
+/* 移動先（ターゲット）の枠：コース移動・人の移動どちらも黄色い太枠に統一 */
+#rotTable tbody td.sticky-col.drop-job-target,
+#rotTable tbody td.drop-target {
   background-color: #5c4b00 !important;
   color: #fff !important;
   outline: 3px solid #ffd600 !important;
