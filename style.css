@@ -1419,14 +1419,15 @@ header button.scale-btn,
   white-space: nowrap !important;
 }
 
-/* コース名セルだけを浮き上がらせるスタイル */
+/* コース名セルだけを浮き上がらせるスタイル（裏の人名を完全に隠す） */
 td.dragging-job-cell {
   outline: 2.5px solid var(--primary);
-  background: var(--primary-container) !important;
+  background-color: #4f378b !important; /* 完全に不透明な色を指定 */
   color: #fff !important;
+  opacity: 1 !important;
   position: sticky;
   left: 0;
-  z-index: 30 !important;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.7);
+  z-index: 50 !important;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.85);
   transition: none !important;
 }
