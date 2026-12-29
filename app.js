@@ -1127,18 +1127,63 @@ function buildBackupPayload() {
   };
 }
 
-function exportBackup(isFromShare = false) {
+// 専用ダイアログを開いて、入力されたファイル名（またはキャンセル時は null）を返す
+function openSaveFileDialog(defaultName) {
+  return new Promise((resolve) => {
+    const overlay = document.getElementById('saveFileDialogOverlay');
+    const input = document.getElementById('saveFileNameInput');
+    const cancelBtn = document.getElementById('saveFileCancelBtn');
+    const confirmBtn = document.getElementById('saveFileConfirmBtn');
+
+    if (!overlay || !input || !cancelBtn || !confirmBtn) {
+      // 万が一HTMLが見つからない場合は従来の prompt にフォールバック
+      resolve(prompt('保存するファイル名を入力してください：', defaultName));
+      return;
+    }
+
+    // 初期値をセットして表示
+    input.value = defaultName;
+    overlay.style.display = 'flex';
+
+    // 少し遅らせてフォーカス＆全選択（スマホでも書き換えやすくする）
+    setTimeout(() => {
+      input.focus();
+      input.select();
+    }, 50);
+
+    const close = (result) => {
+      overlay.style.display = 'none';
+      cancelBtn.removeEventListener('click', onCancel);
+      confirmBtn.removeEventListener('click', onConfirm);
+      input.removeEventListener('keydown', onKeyDown);
+      resolve(result);
+    };
+
+    const onCancel = () => close(null);
+    const onConfirm = () => close(input.value);
+    const onKeyDown = (e) => {
+      if (e.key === 'Enter') close(input.value);
+      if (e.key === 'Escape') close(null);
+    };
+
+    cancelBtn.addEventListener('click', onCancel);
+    confirmBtn.addEventListener('click', onConfirm);
+    input.addEventListener('keydown', onKeyDown);
+  });
+}
+
+// バックアップを保存（非同期に変更）
+async function exportBackup() {
   const defaultName = `浅野便_web_${fmtDate(new Date())}.json`;
 
-  // ファイル名編集ダイアログを表示
-  const inputName = prompt('保存するファイル名を入力してください：', defaultName);
+  // 専用ダイアログを表示してユーザー入力を待つ
+  const inputName = await openSaveFileDialog(defaultName);
 
-  // キャンセルを押した場合はダウンロードを中止
+  // キャンセルされた場合は中止
   if (inputName === null) {
     return false;
   }
 
-  // 前後の空白を削除し、空欄ならデフォルト名を使う
   let fileName = inputName.trim();
   if (!fileName) {
     fileName = defaultName;
@@ -1149,7 +1194,7 @@ function exportBackup(isFromShare = false) {
     fileName += '.json';
   }
 
-  // 端末のファイルシステムで使えない記号を安全に置換
+  // 使えない記号を安全に置換
   fileName = fileName.replace(/[\\/:*?"<>|]/g, '_');
 
   const jsonStr = JSON.stringify(buildBackupPayload(), null, 2);
@@ -1164,17 +1209,17 @@ function exportBackup(isFromShare = false) {
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
 
-  // 共有ボタン経由のときは、その後の手順ダイアログを出すため true を返す
   return true;
 }
 
+// 共有ボタン
 async function shareBackup() {
   const fileName = `浅野便_web_${fmtDate(new Date())}.json`;
   const jsonStr = JSON.stringify(buildBackupPayload(), null, 2);
   const blob = new Blob([jsonStr], { type: 'application/json' });
   const file = new File([blob], fileName, { type: 'application/json' });
 
-  // 1. 直接共有に対応している端末（将来のブラウザ対応や一部環境向け）
+  // 1. 直接共有に対応している端末
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
     try {
       await navigator.share({
@@ -1187,9 +1232,9 @@ async function shareBackup() {
     }
   }
 
-   // 2. 非対応の環境（Chrome / Safari等）：まず保存（名前入力）してから手順を案内
-  const saved = exportBackup(true);
-  if (!saved) return; // キャンセルされたら案内ダイアログも出さない
+  // 2. 非対応の環境：専用ダイアログで名前を入れて保存してから案内を表示
+  const saved = await exportBackup();
+  if (!saved) return; // キャンセル時は案内を出さない
 
   showNoticeDialog(
     'ブラウザの制限でLINEへ直接送れないため、端末にファイルを保存しました。\n\n' +
