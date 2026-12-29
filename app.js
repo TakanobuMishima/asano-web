@@ -1630,6 +1630,14 @@ let editingRouteFolderId = null;
 let editingRouteItemId = null;
 let routeSortMode = null; // null | 'folder' | 'item'
 
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
 function ensureRouteState() {
   if (!Array.isArray(state.spotFolders)) state.spotFolders = [];
   if (!Array.isArray(state.spots)) state.spots = [];
@@ -1675,9 +1683,9 @@ window.addEventListener('popstate', () => {
 function openRouteScreen() {
   ensureRouteState();
   routeSortMode = null;
-  showRouteFolderView(false);
   document.getElementById('routeScreen').classList.add('active');
   history.pushState({ routeView: 'folders' }, '');
+  showRouteFolderView(false);
 }
 
 function closeRouteScreen(fromButton = true) {
