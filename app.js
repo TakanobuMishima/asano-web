@@ -663,12 +663,14 @@ document.addEventListener('touchstart', (e) => {
     if (navigator.vibrate) navigator.vibrate(40);
   }, 380);
 
-  const onMove = (ev) => {
+   const onMove = (ev) => {
     const t = ev.touches[0];
     if (!dragState) {
-      if (Math.hypot(t.clientX - startX, t.clientY - startY) > 10) {
+      // 少しでも横や縦に動いたら（6px以上）、すぐに長押しをキャンセルしてスワイプを優先する
+      if (Math.hypot(t.clientX - startX, t.clientY - startY) > 6) {
         clearTimeout(longPressTimer);
         longPressTimer = null;
+        document.removeEventListener('touchmove', onMove);
       }
       return;
     }
