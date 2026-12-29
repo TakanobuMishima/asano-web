@@ -1138,27 +1138,27 @@ function exportBackup() {
 async function shareBackup() {
   const fileName = `浅野便_web_${fmtDate(new Date())}.json`;
   const jsonStr = JSON.stringify(buildBackupPayload(), null, 2);
-  const blob = new Blob([jsonStr], { type: 'application/json' });
-  const file = new File([blob], fileName, { type: 'application/json' });
 
-  // 1. ファイル直接共有に対応している場合
+  // Chromeは application/json の直接共有を弾くため、text/plain として扱う
+  const blob = new Blob([jsonStr], { type: 'text/plain' });
+  const file = new File([blob], fileName, { type: 'text/plain' });
+
+  // 1. ファイル直接共有を試す
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
     try {
       await navigator.share({
         title: '浅野便 バックアップ',
         files: [file]
       });
-      return; // 共有できたらここで終了
+      return;
     } catch (err) {
-      // ユーザーが共有画面で「キャンセル」を押しただけの時は何もしない
       if (err && err.name === 'AbortError') return;
-      // それ以外のエラー（非対応など）なら下の保存処理へ進む
     }
   }
 
-  // 2. 直接共有できない・エラーになった場合は保存（ダウンロード）に切り替え
+  // 2. それでも弾かれる場合は保存（ダウンロード）に切り替える
   showNoticeDialog(
-    'この環境ではファイル直接共有に対応していないため、端末に保存（ダウンロード）します。',
+    'この環境ではファイル直接共有に対応していないため、端末に保存（ダウンロード）します。\n保存されたファイルをLINE等で送ってください。',
     'お知らせ'
   );
   exportBackup();
