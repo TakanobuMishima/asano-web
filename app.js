@@ -2312,22 +2312,20 @@ async function moveSortItem(idx, dir) {
     const touch = e.touches[0];
     const startX = touch.clientX;
     const startY = touch.clientY;
+    let swipeLocked = false; // 右スワイプ中と確定したフラグ
 
-    // 長押し確定前の動きを監視（右スワイプを検知したら表を動かさずにルート画面を開く）
+    // 1. 長押し確定前の監視
     const onEarlyMove = (ev) => {
       if (jobDragState) return;
       const t = ev.touches[0];
       const dx = t.clientX - startX;
       const dy = t.clientY - startY;
 
-      // 横方向の動きが縦より大きく、右方向に10px以上動いたら右スワイプと判定
-      if (dx > 10 && Math.abs(dx) > Math.abs(dy)) {
-        clearTimeout(jobLongPressTimer);
-        jobLongPressTimer = null;
-        ev.preventDefault(); // 裏の人名表の横スクロールを止める
-
-        // 40px以上右に動かしたら、指を離すのを待たずにその場で開く
-        if (dx >= 40) {
+      // すでに右スワイプ中と確定している場合：
+      // 画面の右端まで指を動かしても、裏の人名表を絶対に動かさない
+      if (swipeLocked) {
+        ev.preventDefault();
+        if (dx >= 45) {
           suppressNextClick = true;
           document.removeEventListener('touchmove', onEarlyMove);
           document.removeEventListener('touchend', onEnd);
@@ -2335,20 +2333,30 @@ async function moveSortItem(idx, dir) {
           if (typeof openRouteScreen === 'function') {
             openRouteScreen();
           }
-          setTimeout(() => { suppressNextClick = false; }, 200);
+          setTimeout(() => { suppressNextClick = false; }, 250);
         }
         return;
       }
 
-      // 縦スクロールなど他の方向に動いたら長押しだけキャンセル
-      if (Math.hypot(dx, dy) > 6) {
+      // まだ方向が未確定の場合：
+      // 少しでも右（dx > 8）に動いて、かつ縦ズレより横が大きいなら「右スワイプ」にロック！
+      if (dx > 8 && Math.abs(dx) >= Math.abs(dy)) {
+        swipeLocked = true;
+        clearTimeout(jobLongPressTimer);
+        jobLongPressTimer = null;
+        ev.preventDefault();
+        return;
+      }
+
+      // 明確に「縦（上または下）」に 15px 以上動いた時だけ、通常の縦スクロールに譲る
+      if (Math.abs(dy) > 15 && Math.abs(dy) > Math.abs(dx)) {
         clearTimeout(jobLongPressTimer);
         jobLongPressTimer = null;
         document.removeEventListener('touchmove', onEarlyMove);
       }
     };
 
-    // 長押し確定後のドラッグ処理
+    // 2. 長押し確定後のドラッグ処理（上下並び替え）
     const onDragMove = (ev) => {
       if (!jobDragState) return;
       ev.preventDefault();
