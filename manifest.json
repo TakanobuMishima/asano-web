@@ -7,7 +7,7 @@
   "theme_color": "#1976d2",
   "icons": [
     {
-      "src": "asano.png",
+      "src": "asano_web.png",
       "sizes": "512x512",
       "type": "image/png"
     }
