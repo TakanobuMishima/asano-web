@@ -436,6 +436,7 @@ function updateSettingsScaleLabel() {
    7. コースメモ・コース名変更・固定の切り替え（Job Modal）
    ========================================================================= */
 function onJobClick(jobId, rIdx) {
+　if (suppressNextClick) return;
   if (activeMode === 'fix') { toggleJobFix(jobId); return; }
   if (activeMode === 'rename') { renameJobPrompt(jobId); return; }
   activeJobId = jobId;
@@ -2268,4 +2269,126 @@ async function moveSortItem(idx, dir) {
 
   target.addEventListener('touchend', endPinch, { passive: true });
   target.addEventListener('touchcancel', endPinch, { passive: true });
+})();
+
+/* =========================================================================
+   21. コース名（左端の列）の長押しドラッグ＆ドロップによる順番入れ替え
+   ========================================================================= */
+(() => {
+  let jobLongPressTimer = null;
+  let jobDragState = null;
+
+  document.addEventListener('touchstart', (e) => {
+    const td = e.target.closest('#rotTable tbody td.sticky-col');
+    if (!td) return;
+    // 固定モード・名前変更モード中は通常のタップを優先する
+    if (activeMode === 'fix' || activeMode === 'rename') return;
+
+    const tr = td.closest('tr');
+    const tbody = tr?.parentElement;
+    if (!tr || !tbody) return;
+
+    const rows = Array.from(tbody.querySelectorAll('tr'));
+    const fromIdx = rows.indexOf(tr);
+    if (fromIdx < 0) return;
+
+    const touch = e.touches[0];
+    const startX = touch.clientX;
+    const startY = touch.clientY;
+
+    jobLongPressTimer = setTimeout(() => {
+      const rowHeight = tr.getBoundingClientRect().height || 58;
+      rows.forEach((r, idx) => {
+        if (idx !== fromIdx) {
+          r.style.transition = 'transform 0.15s ease';
+        }
+      });
+
+      jobDragState = {
+        fromIdx,
+        targetIdx: fromIdx,
+        startY,
+        rowHeight,
+        rows,
+        dragRow: tr
+      };
+      tr.classList.add('dragging-job-row');
+      tr.style.transform = 'translateY(0px) scale(1.02)';
+      if (navigator.vibrate) navigator.vibrate(40);
+    }, 450);
+
+    const onMove = (ev) => {
+      const t = ev.touches[0];
+      if (!jobDragState) {
+        if (Math.hypot(t.clientX - startX, t.clientY - startY) > 6) {
+          clearTimeout(jobLongPressTimer);
+          jobLongPressTimer = null;
+          document.removeEventListener('touchmove', onMove);
+        }
+        return;
+      }
+      ev.preventDefault();
+
+      const deltaY = t.clientY - jobDragState.startY;
+      jobDragState.dragRow.style.transform = `translateY(${deltaY}px) scale(1.02)`;
+
+      let newTarget = jobDragState.fromIdx;
+      jobDragState.rows.forEach((r, idx) => {
+        const rect = r.getBoundingClientRect();
+        if (t.clientY >= rect.top && t.clientY <= rect.bottom) {
+          newTarget = idx;
+        }
+      });
+
+      if (newTarget !== jobDragState.targetIdx) {
+        jobDragState.targetIdx = newTarget;
+        jobDragState.rows.forEach((r, idx) => {
+          if (idx === jobDragState.fromIdx) return;
+          if (jobDragState.fromIdx < newTarget && idx > jobDragState.fromIdx && idx <= newTarget) {
+            r.style.transform = `translateY(-${jobDragState.rowHeight}px)`;
+          } else if (jobDragState.fromIdx > newTarget && idx >= newTarget && idx < jobDragState.fromIdx) {
+            r.style.transform = `translateY(${jobDragState.rowHeight}px)`;
+          } else {
+            r.style.transform = '';
+          }
+        });
+      }
+    };
+
+    const onEnd = async () => {
+      clearTimeout(jobLongPressTimer);
+      jobLongPressTimer = null;
+      document.removeEventListener('touchmove', onMove);
+      document.removeEventListener('touchend', onEnd);
+      document.removeEventListener('touchcancel', onEnd);
+
+      if (jobDragState) {
+        suppressNextClick = true;
+        const { fromIdx, targetIdx, rows, dragRow } = jobDragState;
+
+        dragRow.classList.remove('dragging-job-row');
+        dragRow.style.transform = '';
+        rows.forEach(r => {
+          r.style.transition = '';
+          r.style.transform = '';
+        });
+        jobDragState = null;
+
+        if (targetIdx !== fromIdx) {
+          const jobs = [...state.jobs].sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
+          const [moved] = jobs.splice(fromIdx, 1);
+          jobs.splice(targetIdx, 0, moved);
+          jobs.forEach((j, i) => { j.sortOrder = i; });
+          state.jobs = jobs;
+          await persist();
+          renderTable();
+        }
+        setTimeout(() => { suppressNextClick = false; }, 120);
+      }
+    };
+
+    document.addEventListener('touchmove', onMove, { passive: false });
+    document.addEventListener('touchend', onEnd);
+    document.addEventListener('touchcancel', onEnd);
+  }, { passive: true });
 })();
