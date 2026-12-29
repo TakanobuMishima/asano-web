@@ -2272,7 +2272,7 @@ async function moveSortItem(idx, dir) {
 })();
 
 /* =========================================================================
-   21. コース名（左端の列）の長押しドラッグ＆ドロップによる順番入れ替え
+   21. コース名（左端の列）の長押しドラッグ＆ドロップによるコース順番入れ替え
    ========================================================================= */
 (() => {
   let jobLongPressTimer = null;
@@ -2284,12 +2284,12 @@ async function moveSortItem(idx, dir) {
     // 固定モード・名前変更モード中は通常のタップを優先する
     if (activeMode === 'fix' || activeMode === 'rename') return;
 
-    const tr = td.closest('tr');
-    const tbody = tr?.parentElement;
-    if (!tr || !tbody) return;
+    const tbody = td.closest('tbody');
+    if (!tbody) return;
 
-    const rows = Array.from(tbody.querySelectorAll('tr'));
-    const fromIdx = rows.indexOf(tr);
+    // 左端のコース名セルだけを集める
+    const colCells = Array.from(tbody.querySelectorAll('tr td.sticky-col'));
+    const fromIdx = colCells.indexOf(td);
     if (fromIdx < 0) return;
 
     const touch = e.touches[0];
@@ -2297,10 +2297,10 @@ async function moveSortItem(idx, dir) {
     const startY = touch.clientY;
 
     jobLongPressTimer = setTimeout(() => {
-      const rowHeight = tr.getBoundingClientRect().height || 58;
-      rows.forEach((r, idx) => {
+      const rowHeight = td.getBoundingClientRect().height || 58;
+      colCells.forEach((c, idx) => {
         if (idx !== fromIdx) {
-          r.style.transition = 'transform 0.15s ease';
+          c.style.transition = 'transform 0.15s ease';
         }
       });
 
@@ -2309,11 +2309,11 @@ async function moveSortItem(idx, dir) {
         targetIdx: fromIdx,
         startY,
         rowHeight,
-        rows,
-        dragRow: tr
+        colCells,
+        dragCell: td
       };
-      tr.classList.add('dragging-job-row');
-      tr.style.transform = 'translateY(0px) scale(1.02)';
+      td.classList.add('dragging-job-cell');
+      td.style.transform = 'translateY(0px) scale(1.06)';
       if (navigator.vibrate) navigator.vibrate(40);
     }, 450);
 
@@ -2329,27 +2329,34 @@ async function moveSortItem(idx, dir) {
       }
       ev.preventDefault();
 
+      // 掴んでいるコース名セルだけを指に合わせて上下に動かす
       const deltaY = t.clientY - jobDragState.startY;
-      jobDragState.dragRow.style.transform = `translateY(${deltaY}px) scale(1.02)`;
+      jobDragState.dragCell.style.transform = `translateY(${deltaY}px) scale(1.06)`;
 
+      // 今どのコース行の上にあるかを計算する
       let newTarget = jobDragState.fromIdx;
-      jobDragState.rows.forEach((r, idx) => {
-        const rect = r.getBoundingClientRect();
+      jobDragState.colCells.forEach((c, idx) => {
+        const rect = c.getBoundingClientRect();
         if (t.clientY >= rect.top && t.clientY <= rect.bottom) {
           newTarget = idx;
         }
       });
 
+      // 別の行に入ったら、コース名セルだけをリアルタイムにスライドさせて場所を空ける
       if (newTarget !== jobDragState.targetIdx) {
         jobDragState.targetIdx = newTarget;
-        jobDragState.rows.forEach((r, idx) => {
+        jobDragState.colCells.forEach((c, idx) => {
           if (idx === jobDragState.fromIdx) return;
+          c.classList.remove('drop-target');
+          if (idx === newTarget) {
+            c.classList.add('drop-target');
+          }
           if (jobDragState.fromIdx < newTarget && idx > jobDragState.fromIdx && idx <= newTarget) {
-            r.style.transform = `translateY(-${jobDragState.rowHeight}px)`;
+            c.style.transform = `translateY(-${jobDragState.rowHeight}px)`;
           } else if (jobDragState.fromIdx > newTarget && idx >= newTarget && idx < jobDragState.fromIdx) {
-            r.style.transform = `translateY(${jobDragState.rowHeight}px)`;
+            c.style.transform = `translateY(${jobDragState.rowHeight}px)`;
           } else {
-            r.style.transform = '';
+            c.style.transform = '';
           }
         });
       }
@@ -2364,13 +2371,14 @@ async function moveSortItem(idx, dir) {
 
       if (jobDragState) {
         suppressNextClick = true;
-        const { fromIdx, targetIdx, rows, dragRow } = jobDragState;
+        const { fromIdx, targetIdx, colCells, dragCell } = jobDragState;
 
-        dragRow.classList.remove('dragging-job-row');
-        dragRow.style.transform = '';
-        rows.forEach(r => {
-          r.style.transition = '';
-          r.style.transform = '';
+        dragCell.classList.remove('dragging-job-cell');
+        dragCell.style.transform = '';
+        colCells.forEach(c => {
+          c.style.transition = '';
+          c.style.transform = '';
+          c.classList.remove('drop-target');
         });
         jobDragState = null;
 
