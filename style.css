@@ -1418,3 +1418,16 @@ header button.scale-btn,
 .menu-main-btn {
   white-space: nowrap !important;
 }
+
+/* コース名の長押しドラッグ中の見た目（行全体を浮き上がらせる） */
+tr.dragging-job-row {
+  position: relative;
+  z-index: 30;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.7);
+}
+tr.dragging-job-row td {
+  background: var(--primary-container) !important;
+  color: #fff !important;
+  border-top: 2px solid var(--primary) !important;
+  border-bottom: 2px solid var(--primary) !important;
+}
