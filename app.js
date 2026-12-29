@@ -1187,8 +1187,10 @@ async function shareBackup() {
     }
   }
 
-  // 2. 非対応の環境（Chrome / Safari等）：まず保存してから手順を案内
-  exportBackup();
+   // 2. 非対応の環境（Chrome / Safari等）：まず保存（名前入力）してから手順を案内
+  const saved = exportBackup(true);
+  if (!saved) return; // キャンセルされたら案内ダイアログも出さない
+
   showNoticeDialog(
     'ブラウザの制限でLINEへ直接送れないため、端末にファイルを保存しました。\n\n' +
     '【LINEで送る手順】\n' +
