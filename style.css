@@ -1476,9 +1476,9 @@ header button.scale-btn,
   max-width: 360px;
   margin: 0 auto;
   box-sizing: border-box;
-  background: #23252a; /* 落ち着いたダーク背景 */
+  background: #23252a;
   color: #f1f5f9;
-  padding: 22px 20px;
+  padding: 24px 20px;
   border-radius: 14px;
   border: 1px solid #383c44;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
@@ -1486,32 +1486,32 @@ header button.scale-btn,
 
 #saveFileDialogOverlay .dialog-title {
   font-weight: bold;
-  font-size: 18px; /* タイトルを大きく */
+  font-size: 20px !important; /* 18px → 20px に拡大 */
   color: #ffffff;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 
 #saveFileDialogOverlay .dialog-text {
-  font-size: 15px !important; /* 説明文を読みやすく */
+  font-size: 16px !important; /* 15px → 16px に拡大 */
   line-height: 1.5;
   color: #cbd5e1;
-  margin-bottom: 14px !important;
+  margin-bottom: 16px !important;
 }
 
 #saveFileDialogOverlay #saveFileNameInput {
   background: #16181c;
   color: #f8fafc;
   border: 1px solid #525866 !important;
-  font-size: 17px !important; /* 入力文字を大きく */
+  font-size: 18px !important; /* 17px → 18px に拡大 */
   padding: 12px 14px !important;
-  margin-bottom: 18px !important;
+  margin-bottom: 20px !important;
 }
 
 #saveFileDialogOverlay .btn-primary {
   background: var(--primary, #6366f1);
   color: #ffffff;
   border: none;
-  font-size: 16px;
+  font-size: 17px !important; /* 16px → 17px に拡大 */
   font-weight: bold;
   padding: 12px !important;
   cursor: pointer;
@@ -1521,7 +1521,7 @@ header button.scale-btn,
   background: #333740;
   color: #f1f5f9;
   border: none;
-  font-size: 16px;
+  font-size: 17px !important; /* 16px → 17px に拡大 */
   font-weight: bold;
   padding: 12px !important;
   cursor: pointer;
