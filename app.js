@@ -2355,11 +2355,18 @@ async function moveSortItem(idx, dir) {
         }
       });
 
-      if (closestIdx !== jobDragState.targetIdx) {
+       if (closestIdx !== jobDragState.targetIdx) {
         jobDragState.colCells.forEach(c => c.classList.remove('drop-job-target'));
         jobDragState.targetIdx = closestIdx;
+
         if (closestIdx !== jobDragState.fromIdx) {
-          jobDragState.colCells[closestIdx].classList.add('drop-job-target');
+          const targetCell = jobDragState.colCells[closestIdx];
+          targetCell.classList.add('drop-job-target');
+          // 移動元の枠に「移動先のコース名」を表示する（人の移動と同じ動き）
+          jobDragState.sourceCell.textContent = targetCell.textContent;
+        } else {
+          // 元の位置に戻ったら、元のコース名に戻す
+          jobDragState.sourceCell.textContent = jobDragState.ghost.textContent;
         }
       }
     };
