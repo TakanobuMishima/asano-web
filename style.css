@@ -1419,36 +1419,37 @@ header button.scale-btn,
   white-space: nowrap !important;
 }
 
-/* コース名セルだけを浮き上がらせるスタイル（裏の人名を完全に隠す） */
-td.dragging-job-cell {
-  outline: 2.5px solid var(--primary);
-  background-color: #4f378b !important; /* 完全に不透明な色を指定 */
+/* コース名ドラッグ中に浮いて指に付いてくるコピー（ゴースト） */
+.job-drag-ghost {
+  position: fixed;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #4f378b;
+  color: #fff;
+  font-weight: bold;
+  font-size: calc(15px * var(--scale));
+  border: 2.5px solid #d0bcff;
+  border-radius: 6px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.85);
+  pointer-events: none;
+  transform: scale(1.06);
+  opacity: 0.96;
+}
+
+/* 移動元（元の位置）のセル：裏の人名を隠したまま薄く表示 */
+#rotTable tbody td.sticky-col.dragging-job-source {
+  background-color: #2b2930 !important;
+  color: rgba(255, 255, 255, 0.35) !important;
+  outline: 2px dashed rgba(208, 188, 255, 0.5);
+  outline-offset: -2px;
+}
+
+/* 移動先（ターゲット）の枠：黄色い太枠＋明るい背景でハッキリ表示 */
+#rotTable tbody td.sticky-col.drop-job-target {
+  background-color: #5c4b00 !important;
   color: #fff !important;
-  opacity: 1 !important;
-  position: sticky;
-  left: 0;
-  z-index: 50 !important;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.85);
-  transition: none !important;
-}
-
-/* コース名が抜けた跡地からも裏の人名が見えないように黒で蓋をする */
-#rotTable tbody tr td.sticky-col {
-  background-color: var(--bg);
-}
-
-/* コース名が抜けた跡地からも裏の人名が見えないように黒で蓋をする */
-#rotTable tbody tr td.sticky-col {
-  background-color: var(--bg);
-}
-
-#rotTable.job-dragging tbody tr::before {
-  content: '';
-  position: sticky;
-  left: 0;
-  z-index: 1;
-  display: table-cell;
-  width: calc(78px * var(--scale));
-  min-width: calc(78px * var(--scale));
-  background: var(--bg);
+  outline: 3px solid #ffd600 !important;
+  outline-offset: -3px;
 }
