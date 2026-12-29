@@ -2312,9 +2312,8 @@ async function moveSortItem(idx, dir) {
     const touch = e.touches[0];
     const startX = touch.clientX;
     const startY = touch.clientY;
-    let isSwipingRight = false;
 
-    // 長押し確定前の動きを監視（右スワイプを検知したら人名表の横スクロールを止めてルート画面を開く）
+    // 長押し確定前の動きを監視（右スワイプを検知したら表を動かさずにルート画面を開く）
     const onEarlyMove = (ev) => {
       if (jobDragState) return;
       const t = ev.touches[0];
@@ -2323,10 +2322,21 @@ async function moveSortItem(idx, dir) {
 
       // 横方向の動きが縦より大きく、右方向に10px以上動いたら右スワイプと判定
       if (dx > 10 && Math.abs(dx) > Math.abs(dy)) {
-        isSwipingRight = true;
         clearTimeout(jobLongPressTimer);
         jobLongPressTimer = null;
-        ev.preventDefault(); // 裏の人名表がつられて横スクロールするのを防ぐ
+        ev.preventDefault(); // 裏の人名表の横スクロールを止める
+
+        // 40px以上右に動かしたら、指を離すのを待たずにその場で開く
+        if (dx >= 40) {
+          suppressNextClick = true;
+          document.removeEventListener('touchmove', onEarlyMove);
+          document.removeEventListener('touchend', onEnd);
+          document.removeEventListener('touchcancel', onEnd);
+          if (typeof openRouteScreen === 'function') {
+            openRouteScreen();
+          }
+          setTimeout(() => { suppressNextClick = false; }, 200);
+        }
         return;
       }
 
@@ -2375,26 +2385,13 @@ async function moveSortItem(idx, dir) {
       }
     };
 
-    const onEnd = async (ev) => {
+    const onEnd = async () => {
       clearTimeout(jobLongPressTimer);
       jobLongPressTimer = null;
       document.removeEventListener('touchmove', onEarlyMove);
       document.removeEventListener('touchmove', onDragMove);
       document.removeEventListener('touchend', onEnd);
       document.removeEventListener('touchcancel', onEnd);
-
-      // 右スワイプ完了時：45px以上右に引いていたら「行き先・ルート」画面を開く
-      if (isSwipingRight && !jobDragState) {
-        const endTouch = ev.changedTouches ? ev.changedTouches[0] : null;
-        if (endTouch && (endTouch.clientX - startX) >= 45) {
-          suppressNextClick = true;
-          if (typeof openRouteScreen === 'function') {
-            openRouteScreen();
-          }
-          setTimeout(() => { suppressNextClick = false; }, 120);
-        }
-        return;
-      }
 
       if (jobDragState) {
         suppressNextClick = true;
