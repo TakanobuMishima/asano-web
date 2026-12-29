@@ -1158,11 +1158,11 @@ async function importBackupFile(e) {
             <span>表 ＋ メモ ＋ 高速</span>
           </label>
           <label class="restore-check-item">
-            <input type="checkbox" id="chkRestoreMemo" checked>
+            <input type="checkbox" id="chkRestoreMemo">
             <span>メモ（コース、人名）</span>
           </label>
           <label class="restore-check-item">
-            <input type="checkbox" id="chkRestoreRoute" checked>
+            <input type="checkbox" id="chkRestoreRoute">
             <span>行き先・ルート</span>
           </label>
         </div>
