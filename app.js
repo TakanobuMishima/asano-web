@@ -2314,6 +2314,7 @@ async function moveSortItem(idx, dir) {
       };
       td.classList.add('dragging-job-cell');
       td.style.transform = 'translateY(0px) scale(1.06)';
+      document.getElementById('rotTable').classList.add('job-dragging'); 
       if (navigator.vibrate) navigator.vibrate(40);
     }, 450);
 
@@ -2375,6 +2376,7 @@ async function moveSortItem(idx, dir) {
 
         dragCell.classList.remove('dragging-job-cell');
         dragCell.style.transform = '';
+        document.getElementById('rotTable').classList.remove('job-dragging');
         colCells.forEach(c => {
           c.style.transition = '';
           c.style.transform = '';
