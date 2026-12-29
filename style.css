@@ -80,7 +80,13 @@ button:active { opacity: 0.7; }
    3. メインスクロール領域・ローテーション表
    ========================================================================= */
 main { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 0 4px; }
-.table-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y;
+}
 table { border-collapse: collapse; width: max-content; }
 
 th, td {
