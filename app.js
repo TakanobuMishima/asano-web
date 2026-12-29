@@ -2384,6 +2384,7 @@ async function moveSortItem(idx, dir) {
 
         if (ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost);
         sourceCell.classList.remove('dragging-job-source');
+        sourceCell.textContent = ghost.textContent;
         colCells.forEach(c => c.classList.remove('drop-job-target'));
         jobDragState = null;
 
