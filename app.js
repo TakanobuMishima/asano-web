@@ -2291,7 +2291,7 @@ async function moveSortItem(idx, dir) {
 })();
 
 /* =========================================================================
-   21. コース名（左端の列）の長押しドラッグ＆ドロップ（右スワイプ完全両立版）
+   21. コース名（左端の列）の長押しドラッグ＆ドロップ ＋ 右スワイプで行き先・ルート
    ========================================================================= */
 (() => {
   let jobLongPressTimer = null;
@@ -2312,18 +2312,33 @@ async function moveSortItem(idx, dir) {
     const touch = e.touches[0];
     const startX = touch.clientX;
     const startY = touch.clientY;
+    let isSwipingRight = false;
 
-    // 長押し確定「前」は passive: true で監視し、右スワイプやスクロールを絶対に邪魔しない
+    // 長押し確定前の動きを監視（右スワイプを検知したら人名表の横スクロールを止めてルート画面を開く）
     const onEarlyMove = (ev) => {
+      if (jobDragState) return;
       const t = ev.touches[0];
-      if (Math.hypot(t.clientX - startX, t.clientY - startY) > 6) {
+      const dx = t.clientX - startX;
+      const dy = t.clientY - startY;
+
+      // 横方向の動きが縦より大きく、右方向に10px以上動いたら右スワイプと判定
+      if (dx > 10 && Math.abs(dx) > Math.abs(dy)) {
+        isSwipingRight = true;
+        clearTimeout(jobLongPressTimer);
+        jobLongPressTimer = null;
+        ev.preventDefault(); // 裏の人名表がつられて横スクロールするのを防ぐ
+        return;
+      }
+
+      // 縦スクロールなど他の方向に動いたら長押しだけキャンセル
+      if (Math.hypot(dx, dy) > 6) {
         clearTimeout(jobLongPressTimer);
         jobLongPressTimer = null;
         document.removeEventListener('touchmove', onEarlyMove);
       }
     };
 
-    // 長押し確定「後」だけ passive: false でドラッグを処理する
+    // 長押し確定後のドラッグ処理
     const onDragMove = (ev) => {
       if (!jobDragState) return;
       ev.preventDefault();
@@ -2360,13 +2375,26 @@ async function moveSortItem(idx, dir) {
       }
     };
 
-    const onEnd = async () => {
+    const onEnd = async (ev) => {
       clearTimeout(jobLongPressTimer);
       jobLongPressTimer = null;
       document.removeEventListener('touchmove', onEarlyMove);
       document.removeEventListener('touchmove', onDragMove);
       document.removeEventListener('touchend', onEnd);
       document.removeEventListener('touchcancel', onEnd);
+
+      // 右スワイプ完了時：45px以上右に引いていたら「行き先・ルート」画面を開く
+      if (isSwipingRight && !jobDragState) {
+        const endTouch = ev.changedTouches ? ev.changedTouches[0] : null;
+        if (endTouch && (endTouch.clientX - startX) >= 45) {
+          suppressNextClick = true;
+          if (typeof openRouteScreen === 'function') {
+            openRouteScreen();
+          }
+          setTimeout(() => { suppressNextClick = false; }, 120);
+        }
+        return;
+      }
 
       if (jobDragState) {
         suppressNextClick = true;
@@ -2421,7 +2449,7 @@ async function moveSortItem(idx, dir) {
       if (navigator.vibrate) navigator.vibrate(40);
     }, 450);
 
-    document.addEventListener('touchmove', onEarlyMove, { passive: true });
+    document.addEventListener('touchmove', onEarlyMove, { passive: false });
     document.addEventListener('touchend', onEnd);
     document.addEventListener('touchcancel', onEnd);
   }, { passive: true });
