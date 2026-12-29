@@ -111,6 +111,7 @@ th.sticky-col, td.sticky-col {
   min-width: calc(68px * var(--scale));
   font-weight: bold;
   border-right: 2px solid var(--border-strong);
+   touch-action: pan-y;
 }
 
 /* 上部の日付ヘッダー行（固定） */
