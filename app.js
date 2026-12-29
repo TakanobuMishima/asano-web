@@ -1138,12 +1138,10 @@ function exportBackup() {
 async function shareBackup() {
   const fileName = `浅野便_web_${fmtDate(new Date())}.json`;
   const jsonStr = JSON.stringify(buildBackupPayload(), null, 2);
+  const blob = new Blob([jsonStr], { type: 'application/json' });
+  const file = new File([blob], fileName, { type: 'application/json' });
 
-  // Chromeは application/json の直接共有を弾くため、text/plain として扱う
-  const blob = new Blob([jsonStr], { type: 'text/plain' });
-  const file = new File([blob], fileName, { type: 'text/plain' });
-
-  // 1. ファイル直接共有を試す
+  // 1. 直接共有に対応している端末（将来のブラウザ対応や一部環境向け）
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
     try {
       await navigator.share({
@@ -1156,12 +1154,17 @@ async function shareBackup() {
     }
   }
 
-  // 2. それでも弾かれる場合は保存（ダウンロード）に切り替える
-  showNoticeDialog(
-    'この環境ではファイル直接共有に対応していないため、端末に保存（ダウンロード）します。\n保存されたファイルをLINE等で送ってください。',
-    'お知らせ'
-  );
+  // 2. 非対応の環境（Chrome / Safari等）：まず保存してから手順を案内
   exportBackup();
+  showNoticeDialog(
+    'ブラウザの制限でLINEへ直接送れないため、端末にファイルを保存しました。\n\n' +
+    '【LINEで送る手順】\n' +
+    '■ iPhone：「ファイル」アプリを開く\n' +
+    '■ Android：「Files」や「ダウンロード」を開く\n' +
+    '↓\n' +
+    '保存された .json ファイルを長押し →「共有」→「LINE」で送信してください。',
+    '保存しました（送り方）'
+  );
 }
 async function importBackupFile(e) {
   const file = e.target.files?.[0];
