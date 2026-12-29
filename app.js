@@ -1127,12 +1127,45 @@ function buildBackupPayload() {
   };
 }
 
-function exportBackup() {
-  const blob = new Blob([JSON.stringify(buildBackupPayload(), null, 2)], { type: 'application/json' });
+function exportBackup(isFromShare = false) {
+  const defaultName = `浅野便_web_${fmtDate(new Date())}.json`;
+
+  // ファイル名編集ダイアログを表示
+  const inputName = prompt('保存するファイル名を入力してください：', defaultName);
+
+  // キャンセルを押した場合はダウンロードを中止
+  if (inputName === null) {
+    return false;
+  }
+
+  // 前後の空白を削除し、空欄ならデフォルト名を使う
+  let fileName = inputName.trim();
+  if (!fileName) {
+    fileName = defaultName;
+  }
+
+  // 拡張子 .json が消されていたら自動で付け直す
+  if (!fileName.toLowerCase().endsWith('.json')) {
+    fileName += '.json';
+  }
+
+  // 端末のファイルシステムで使えない記号を安全に置換
+  fileName = fileName.replace(/[\\/:*?"<>|]/g, '_');
+
+  const jsonStr = JSON.stringify(buildBackupPayload(), null, 2);
+  const blob = new Blob([jsonStr], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `浅野便_web_${fmtDate(new Date())}.json`;
+  a.href = url;
+  a.download = fileName;
+  document.body.appendChild(a);
   a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+
+  // 共有ボタン経由のときは、その後の手順ダイアログを出すため true を返す
+  return true;
 }
 
 async function shareBackup() {
