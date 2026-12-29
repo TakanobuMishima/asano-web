@@ -1436,3 +1436,19 @@ td.dragging-job-cell {
 #rotTable tbody tr td.sticky-col {
   background-color: var(--bg);
 }
+
+/* コース名が抜けた跡地からも裏の人名が見えないように黒で蓋をする */
+#rotTable tbody tr td.sticky-col {
+  background-color: var(--bg);
+}
+
+#rotTable.job-dragging tbody tr::before {
+  content: '';
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  display: table-cell;
+  width: calc(78px * var(--scale));
+  min-width: calc(78px * var(--scale));
+  background: var(--bg);
+}
