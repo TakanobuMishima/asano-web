@@ -2291,7 +2291,7 @@ async function moveSortItem(idx, dir) {
 })();
 
 /* =========================================================================
-   21. コース名（左端の列）の長押しドラッグ＆ドロップ（ゴースト方式）
+   21. コース名（左端の列）の長押しドラッグ＆ドロップ（右スワイプ完全両立版）
    ========================================================================= */
 (() => {
   let jobLongPressTimer = null;
@@ -2313,53 +2313,25 @@ async function moveSortItem(idx, dir) {
     const startX = touch.clientX;
     const startY = touch.clientY;
 
-    jobLongPressTimer = setTimeout(() => {
-      const rect = td.getBoundingClientRect();
-
-      // 浮き上がらせるコピー（ゴースト）を作成
-      const ghost = document.createElement('div');
-      ghost.className = 'job-drag-ghost';
-      ghost.textContent = td.textContent;
-      ghost.style.width = `${rect.width}px`;
-      ghost.style.height = `${rect.height}px`;
-      ghost.style.left = `${rect.left}px`;
-      ghost.style.top = `${rect.top}px`;
-      document.body.appendChild(ghost);
-
-      // 元のセルは「移動元」として薄く表示（裏の人名は完全に隠れたまま）
-      td.classList.add('dragging-job-source');
-
-      jobDragState = {
-        fromIdx,
-        targetIdx: fromIdx,
-        startY,
-        baseTop: rect.top,
-        cellHeight: rect.height,
-        colCells,
-        sourceCell: td,
-        ghost
-      };
-
-      if (navigator.vibrate) navigator.vibrate(40);
-    }, 450);
-
-    const onMove = (ev) => {
+    // 長押し確定「前」は passive: true で監視し、右スワイプやスクロールを絶対に邪魔しない
+    const onEarlyMove = (ev) => {
       const t = ev.touches[0];
-      if (!jobDragState) {
-        if (Math.hypot(t.clientX - startX, t.clientY - startY) > 6) {
-          clearTimeout(jobLongPressTimer);
-          jobLongPressTimer = null;
-          document.removeEventListener('touchmove', onMove);
-        }
-        return;
+      if (Math.hypot(t.clientX - startX, t.clientY - startY) > 6) {
+        clearTimeout(jobLongPressTimer);
+        jobLongPressTimer = null;
+        document.removeEventListener('touchmove', onEarlyMove);
       }
-      ev.preventDefault();
+    };
 
-      // ゴーストだけを指に合わせて上下に動かす
+    // 長押し確定「後」だけ passive: false でドラッグを処理する
+    const onDragMove = (ev) => {
+      if (!jobDragState) return;
+      ev.preventDefault();
+      const t = ev.touches[0];
+
       const deltaY = t.clientY - jobDragState.startY;
       jobDragState.ghost.style.top = `${jobDragState.baseTop + deltaY}px`;
 
-      // ゴーストの中心Y座標から「一番近いコース枠」を判定（きっちり重ならなくても反応する）
       const ghostCenterY = jobDragState.baseTop + deltaY + jobDragState.cellHeight / 2;
       let closestIdx = jobDragState.fromIdx;
       let minDist = Infinity;
@@ -2374,17 +2346,15 @@ async function moveSortItem(idx, dir) {
         }
       });
 
-       if (closestIdx !== jobDragState.targetIdx) {
+      if (closestIdx !== jobDragState.targetIdx) {
         jobDragState.colCells.forEach(c => c.classList.remove('drop-job-target'));
         jobDragState.targetIdx = closestIdx;
 
         if (closestIdx !== jobDragState.fromIdx) {
           const targetCell = jobDragState.colCells[closestIdx];
           targetCell.classList.add('drop-job-target');
-          // 移動元の枠に「移動先のコース名」を表示する（人の移動と同じ動き）
           jobDragState.sourceCell.textContent = targetCell.textContent;
         } else {
-          // 元の位置に戻ったら、元のコース名に戻す
           jobDragState.sourceCell.textContent = jobDragState.ghost.textContent;
         }
       }
@@ -2393,7 +2363,8 @@ async function moveSortItem(idx, dir) {
     const onEnd = async () => {
       clearTimeout(jobLongPressTimer);
       jobLongPressTimer = null;
-      document.removeEventListener('touchmove', onMove);
+      document.removeEventListener('touchmove', onEarlyMove);
+      document.removeEventListener('touchmove', onDragMove);
       document.removeEventListener('touchend', onEnd);
       document.removeEventListener('touchcancel', onEnd);
 
@@ -2420,7 +2391,37 @@ async function moveSortItem(idx, dir) {
       }
     };
 
-    document.addEventListener('touchmove', onMove, { passive: false });
+    jobLongPressTimer = setTimeout(() => {
+      document.removeEventListener('touchmove', onEarlyMove);
+      document.addEventListener('touchmove', onDragMove, { passive: false });
+
+      const rect = td.getBoundingClientRect();
+      const ghost = document.createElement('div');
+      ghost.className = 'job-drag-ghost';
+      ghost.textContent = td.textContent;
+      ghost.style.width = `${rect.width}px`;
+      ghost.style.height = `${rect.height}px`;
+      ghost.style.left = `${rect.left}px`;
+      ghost.style.top = `${rect.top}px`;
+      document.body.appendChild(ghost);
+
+      td.classList.add('dragging-job-source');
+
+      jobDragState = {
+        fromIdx,
+        targetIdx: fromIdx,
+        startY,
+        baseTop: rect.top,
+        cellHeight: rect.height,
+        colCells,
+        sourceCell: td,
+        ghost
+      };
+
+      if (navigator.vibrate) navigator.vibrate(40);
+    }, 450);
+
+    document.addEventListener('touchmove', onEarlyMove, { passive: true });
     document.addEventListener('touchend', onEnd);
     document.addEventListener('touchcancel', onEnd);
   }, { passive: true });
