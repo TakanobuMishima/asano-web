@@ -486,6 +486,31 @@
     <div id="sortOrderList" style="display:flex; flex-direction:column; gap:8px;"></div>
   </div>
 </div>
+
+<!-- ファイル名入力ダイアログ -->
+<div id="saveFileDialogOverlay" class="dialog-overlay" style="display:none; z-index: 2000;">
+  <div class="dialog-box" style="max-width: 340px; width: 90%;">
+    <div class="dialog-title">バックアップの保存</div>
+    <div class="dialog-text" style="margin-bottom: 10px; font-size: 13px;">
+      保存するファイル名を入力してください（.json は自動で付きます）。
+    </div>
+    <input
+      type="text"
+      id="saveFileNameInput"
+      class="dialog-input"
+      placeholder="例: 浅野便_web_2026-12-29"
+      style="width: 100%; box-sizing: border-box; padding: 10px 12px; font-size: 15px; border: 1px solid #cbd5e1; border-radius: 8px; margin-bottom: 16px;"
+    >
+    <div class="dialog-actions" style="display: flex; gap: 10px; justify-content: flex-end;">
+      <button type="button" id="saveFileCancelBtn" class="btn-secondary" style="flex: 1; padding: 10px; border-radius: 8px;">
+        キャンセル
+      </button>
+      <button type="button" id="saveFileConfirmBtn" class="btn-primary" style="flex: 1; padding: 10px; border-radius: 8px;">
+        保存する
+      </button>
+    </div>
+  </div>
+</div>  
   
 <!-- JavaScriptファイルの読み込み -->
 <script src="app.js?v=47"></script>
