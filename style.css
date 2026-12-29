@@ -1460,17 +1460,25 @@ header button.scale-btn,
 #saveFileDialogOverlay {
   position: fixed;
   inset: 0;
+  width: 100%;
+  height: 100%;
   background: rgba(0, 0, 0, 0.45);
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 16px;
+  box-sizing: border-box;
+  margin: 0;
 }
+
 #saveFileDialogOverlay .dialog-box {
-  background: #ffffff;
-  color: #1e293b;
+  width: 100%;
+  max-width: 340px;
+  margin: 0 auto;
+  box-sizing: border-box;
   padding: 20px;
   border-radius: 14px;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
 }
 #saveFileDialogOverlay .dialog-title {
   font-weight: bold;
