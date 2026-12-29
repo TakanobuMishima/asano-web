@@ -2272,7 +2272,7 @@ async function moveSortItem(idx, dir) {
 })();
 
 /* =========================================================================
-   21. コース名（左端の列）の長押しドラッグ＆ドロップによるコース順番入れ替え
+   21. コース名（左端の列）の長押しドラッグ＆ドロップ（ゴースト方式）
    ========================================================================= */
 (() => {
   let jobLongPressTimer = null;
@@ -2281,13 +2281,11 @@ async function moveSortItem(idx, dir) {
   document.addEventListener('touchstart', (e) => {
     const td = e.target.closest('#rotTable tbody td.sticky-col');
     if (!td) return;
-    // 固定モード・名前変更モード中は通常のタップを優先する
     if (activeMode === 'fix' || activeMode === 'rename') return;
 
     const tbody = td.closest('tbody');
     if (!tbody) return;
 
-    // 左端のコース名セルだけを集める
     const colCells = Array.from(tbody.querySelectorAll('tr td.sticky-col'));
     const fromIdx = colCells.indexOf(td);
     if (fromIdx < 0) return;
@@ -2297,24 +2295,32 @@ async function moveSortItem(idx, dir) {
     const startY = touch.clientY;
 
     jobLongPressTimer = setTimeout(() => {
-      const rowHeight = td.getBoundingClientRect().height || 58;
-      colCells.forEach((c, idx) => {
-        if (idx !== fromIdx) {
-          c.style.transition = 'transform 0.15s ease';
-        }
-      });
+      const rect = td.getBoundingClientRect();
+
+      // 浮き上がらせるコピー（ゴースト）を作成
+      const ghost = document.createElement('div');
+      ghost.className = 'job-drag-ghost';
+      ghost.textContent = td.textContent;
+      ghost.style.width = `${rect.width}px`;
+      ghost.style.height = `${rect.height}px`;
+      ghost.style.left = `${rect.left}px`;
+      ghost.style.top = `${rect.top}px`;
+      document.body.appendChild(ghost);
+
+      // 元のセルは「移動元」として薄く表示（裏の人名は完全に隠れたまま）
+      td.classList.add('dragging-job-source');
 
       jobDragState = {
         fromIdx,
         targetIdx: fromIdx,
         startY,
-        rowHeight,
+        baseTop: rect.top,
+        cellHeight: rect.height,
         colCells,
-        dragCell: td
+        sourceCell: td,
+        ghost
       };
-      td.classList.add('dragging-job-cell');
-      td.style.transform = 'translateY(0px) scale(1.06)';
-      document.getElementById('rotTable').classList.add('job-dragging'); 
+
       if (navigator.vibrate) navigator.vibrate(40);
     }, 450);
 
@@ -2330,36 +2336,31 @@ async function moveSortItem(idx, dir) {
       }
       ev.preventDefault();
 
-      // 掴んでいるコース名セルだけを指に合わせて上下に動かす
+      // ゴーストだけを指に合わせて上下に動かす
       const deltaY = t.clientY - jobDragState.startY;
-      jobDragState.dragCell.style.transform = `translateY(${deltaY}px) scale(1.06)`;
+      jobDragState.ghost.style.top = `${jobDragState.baseTop + deltaY}px`;
 
-      // 今どのコース行の上にあるかを計算する
-      let newTarget = jobDragState.fromIdx;
+      // ゴーストの中心Y座標から「一番近いコース枠」を判定（きっちり重ならなくても反応する）
+      const ghostCenterY = jobDragState.baseTop + deltaY + jobDragState.cellHeight / 2;
+      let closestIdx = jobDragState.fromIdx;
+      let minDist = Infinity;
+
       jobDragState.colCells.forEach((c, idx) => {
-        const rect = c.getBoundingClientRect();
-        if (t.clientY >= rect.top && t.clientY <= rect.bottom) {
-          newTarget = idx;
+        const r = c.getBoundingClientRect();
+        const centerY = r.top + r.height / 2;
+        const dist = Math.abs(ghostCenterY - centerY);
+        if (dist < minDist) {
+          minDist = dist;
+          closestIdx = idx;
         }
       });
 
-      // 別の行に入ったら、コース名セルだけをリアルタイムにスライドさせて場所を空ける
-      if (newTarget !== jobDragState.targetIdx) {
-        jobDragState.targetIdx = newTarget;
-        jobDragState.colCells.forEach((c, idx) => {
-          if (idx === jobDragState.fromIdx) return;
-          c.classList.remove('drop-target');
-          if (idx === newTarget) {
-            c.classList.add('drop-target');
-          }
-          if (jobDragState.fromIdx < newTarget && idx > jobDragState.fromIdx && idx <= newTarget) {
-            c.style.transform = `translateY(-${jobDragState.rowHeight}px)`;
-          } else if (jobDragState.fromIdx > newTarget && idx >= newTarget && idx < jobDragState.fromIdx) {
-            c.style.transform = `translateY(${jobDragState.rowHeight}px)`;
-          } else {
-            c.style.transform = '';
-          }
-        });
+      if (closestIdx !== jobDragState.targetIdx) {
+        jobDragState.colCells.forEach(c => c.classList.remove('drop-job-target'));
+        jobDragState.targetIdx = closestIdx;
+        if (closestIdx !== jobDragState.fromIdx) {
+          jobDragState.colCells[closestIdx].classList.add('drop-job-target');
+        }
       }
     };
 
@@ -2372,16 +2373,11 @@ async function moveSortItem(idx, dir) {
 
       if (jobDragState) {
         suppressNextClick = true;
-        const { fromIdx, targetIdx, colCells, dragCell } = jobDragState;
+        const { fromIdx, targetIdx, colCells, sourceCell, ghost } = jobDragState;
 
-        dragCell.classList.remove('dragging-job-cell');
-        dragCell.style.transform = '';
-        document.getElementById('rotTable').classList.remove('job-dragging');
-        colCells.forEach(c => {
-          c.style.transition = '';
-          c.style.transform = '';
-          c.classList.remove('drop-target');
-        });
+        if (ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost);
+        sourceCell.classList.remove('dragging-job-source');
+        colCells.forEach(c => c.classList.remove('drop-job-target'));
         jobDragState = null;
 
         if (targetIdx !== fromIdx) {
