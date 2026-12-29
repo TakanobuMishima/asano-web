@@ -623,7 +623,7 @@ async function toggleJobFix(jobId) {
 }
 
 /* =========================================================================
-   8. 人名セルの長押しドラッグ＆ドロップ臨時交代（リアルタイム移動）
+   8. 人名セルの長押しドラッグ＆ドロップ臨時交代（ゴースト方式）
    ========================================================================= */
 let longPressTimer = null;
 let dragState = null;
@@ -639,35 +639,53 @@ document.addEventListener('touchstart', (e) => {
   const isWeekly = td.dataset.weekly === '1';
   if (!dStr || isNaN(rIdx)) return;
 
+  const tbody = td.closest('tbody');
+  if (!tbody) return;
+
   const touch = e.touches[0];
   const startX = touch.clientX;
   const startY = touch.clientY;
   const colIndex = td.cellIndex;
 
   longPressTimer = setTimeout(() => {
-    const rows = document.querySelectorAll('#rotTable tbody tr');
-    const rowHeight = td.getBoundingClientRect().height || 52;
-    // 同じ列のすべてのセルを覚えておき、ドラッグ中にアニメーションで動かす
+    const rect = td.getBoundingClientRect();
+    const rows = tbody.querySelectorAll('tr');
     const colCells = Array.from(rows).map(tr => tr.children[colIndex]);
-    colCells.forEach(c => {
-      if (c && c !== td) {
-        c.style.transition = 'transform 0.15s ease';
-      }
-    });
+
+    // 浮き上がらせるコピー（ゴースト）を作成
+    const ghost = document.createElement('div');
+    ghost.className = 'job-drag-ghost';
+    ghost.innerHTML = td.innerHTML;
+    ghost.style.width = `${rect.width}px`;
+    ghost.style.height = `${rect.height}px`;
+    ghost.style.left = `${rect.left}px`;
+    ghost.style.top = `${rect.top}px`;
+    document.body.appendChild(ghost);
+
+    // 元のセルは「移動元」として表示
+    const origHtml = td.innerHTML;
+    td.classList.add('dragging-source');
 
     dragState = {
-      dStr, rIdx, isWeekly, colIndex, cellEl: td, targetIdx: rIdx,
-      startY, rowHeight, colCells
+      dStr,
+      rIdx,
+      isWeekly,
+      colIndex,
+      sourceCell: td,
+      origHtml,
+      targetIdx: rIdx,
+      startY,
+      baseTop: rect.top,
+      cellHeight: rect.height,
+      colCells,
+      ghost
     };
-    td.classList.add('dragging-cell');
-    td.style.transform = 'translateY(0px) scale(1.08)';
     if (navigator.vibrate) navigator.vibrate(40);
   }, 380);
 
-   const onMove = (ev) => {
+  const onMove = (ev) => {
     const t = ev.touches[0];
     if (!dragState) {
-      // 少しでも横や縦に動いたら（6px以上）、すぐに長押しをキャンセルしてスワイプを優先する
       if (Math.hypot(t.clientX - startX, t.clientY - startY) > 6) {
         clearTimeout(longPressTimer);
         longPressTimer = null;
@@ -677,37 +695,42 @@ document.addEventListener('touchstart', (e) => {
     }
     ev.preventDefault();
 
-    // 1. 掴んでいるセルを指に合わせて上下に動かす
+    // 1. ゴーストだけを指に合わせて上下に動かす
     const deltaY = t.clientY - dragState.startY;
-    dragState.cellEl.style.transform = `translateY(${deltaY}px) scale(1.08)`;
+    dragState.ghost.style.top = `${dragState.baseTop + deltaY}px`;
 
-    // 2. 今どの行の上にあるかを計算する
-    const rows = document.querySelectorAll('#rotTable tbody tr');
-    let newTarget = dragState.rIdx;
-    rows.forEach((tr, idx) => {
-      const rect = tr.getBoundingClientRect();
-      if (t.clientY >= rect.top && t.clientY <= rect.bottom) {
-        newTarget = idx;
+    // 2. ゴーストの中心Y座標から「一番近い行」を判定する
+    const ghostCenterY = dragState.baseTop + deltaY + dragState.cellHeight / 2;
+    let closestIdx = dragState.rIdx;
+    let minDist = Infinity;
+
+    dragState.colCells.forEach((c, idx) => {
+      if (!c) return;
+      const r = c.getBoundingClientRect();
+      const centerY = r.top + r.height / 2;
+      const dist = Math.abs(ghostCenterY - centerY);
+      if (dist < minDist) {
+        minDist = dist;
+        closestIdx = idx;
       }
     });
 
-    // 3. 別の行に入ったら、その間のセルをリアルタイムにスライドさせて場所を空ける
-    if (newTarget !== dragState.targetIdx) {
-      dragState.targetIdx = newTarget;
-      dragState.colCells.forEach((c, idx) => {
-        if (!c || idx === dragState.rIdx) return;
-        c.classList.remove('drop-target');
-        if (idx === newTarget) {
-          c.classList.add('drop-target');
-        }
-        if (dragState.rIdx < newTarget && idx > dragState.rIdx && idx <= newTarget) {
-          c.style.transform = `translateY(-${dragState.rowHeight}px)`;
-        } else if (dragState.rIdx > newTarget && idx >= newTarget && idx < dragState.rIdx) {
-          c.style.transform = `translateY(${dragState.rowHeight}px)`;
-        } else {
-          c.style.transform = '';
-        }
+    // 3. 移動先の枠を黄色く光らせ、移動元の枠に「移動先の名前」を表示する
+    if (closestIdx !== dragState.targetIdx) {
+      dragState.colCells.forEach(c => {
+        if (c) c.classList.remove('drop-target');
       });
+      dragState.targetIdx = closestIdx;
+
+      if (closestIdx !== dragState.rIdx) {
+        const targetCell = dragState.colCells[closestIdx];
+        if (targetCell) {
+          targetCell.classList.add('drop-target');
+          dragState.sourceCell.innerHTML = targetCell.innerHTML;
+        }
+      } else {
+        dragState.sourceCell.innerHTML = dragState.origHtml;
+      }
     }
   };
 
@@ -720,17 +743,13 @@ document.addEventListener('touchstart', (e) => {
 
     if (dragState) {
       suppressNextClick = true;
-      const { dStr, rIdx, targetIdx, isWeekly, cellEl, colCells } = dragState;
+      const { dStr, rIdx, targetIdx, isWeekly, sourceCell, origHtml, colCells, ghost } = dragState;
 
-      // 見た目の位置ずれとアニメーションをリセット
-      cellEl.classList.remove('dragging-cell');
-      cellEl.style.transform = '';
+      if (ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost);
+      sourceCell.classList.remove('dragging-source');
+      sourceCell.innerHTML = origHtml;
       colCells.forEach(c => {
-        if (c) {
-          c.style.transition = '';
-          c.style.transform = '';
-          c.classList.remove('drop-target');
-        }
+        if (c) c.classList.remove('drop-target');
       });
       dragState = null;
 
