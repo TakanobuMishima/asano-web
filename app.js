@@ -1191,7 +1191,7 @@ async function importBackupFile(e) {
               ...nj,
               memo: useMemo ? (nj.memo ?? '') : (oj?.memo ?? ''),
               imagesBase64: useMemo ? (nj.imagesBase64 ?? []) : (oj?.imagesBase64 ?? []),
-              highwayRoutes: useMemo ? (nj.highwayRoutes ?? '') : (oj?.highwayRoutes ?? '')
+              highwayRoutes: useTable ? (nj.highwayRoutes ?? '') : (oj?.highwayRoutes ?? '')
             };
           });
           const mergedPeople = (data.people || []).map(np => {
@@ -1220,7 +1220,7 @@ async function importBackupFile(e) {
               ...oj,
               memo: useMemo ? (nj.memo ?? '') : (oj.memo ?? ''),
               imagesBase64: useMemo ? (nj.imagesBase64 ?? []) : (oj.imagesBase64 ?? []),
-              highwayRoutes: useMemo ? (nj.highwayRoutes ?? '') : (oj.highwayRoutes ?? '')
+              highwayRoutes: useTable ? (nj.highwayRoutes ?? '') : (oj.highwayRoutes ?? '')
             };
           });
           state.people = state.people.map(op => {
