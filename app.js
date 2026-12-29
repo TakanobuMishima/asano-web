@@ -46,15 +46,24 @@ async function persist() {
    3. アプリ全体の状態変数（State）
    ========================================================================= */
 let state = {
+  version: 2,
+  includeMemos: true,
+  exportedAt: 0,
   jobs: [],
   people: [],
   stoppedDates: [],
   tempAssignments: [],
-  settings: { globalOffset: 0, baseDate: '2024-04-07', tableScale: 1.0, videoChecked: false },
+  settings: {
+    globalOffset: 0,
+    baseDate: '2024-04-07',
+    tableScale: 1.0,
+    videoChecked: false,
+    videoResetPeriod: ''
+  },
   generalMemo: '',
   generalMemoImagesBase64: [],
-  routeFolders: [],
-  routeItems: []
+  spotFolders: [],
+  spots: []
 };
 let expandedWeeks = new Set(); // 日表示に展開している週（日曜日の日付文字列）
 let activeMode = null;         // 現在の操作モード（null / initial_pos / swap / stop / fix / rename / count）
@@ -1073,32 +1082,52 @@ function closeHelpScreen() {
    ========================================================================= */
 function openSettingsScreen() { document.getElementById('settingsScreen').classList.add('active'); updateSettingsScaleLabel(); }
 function closeSettingsScreen() { document.getElementById('settingsScreen').classList.remove('active'); }
+function buildBackupPayload() {
+  return {
+    version: 2,
+    includeMemos: true,
+    exportedAt: Date.now(),
+    jobs: state.jobs || [],
+    people: state.people || [],
+    stoppedDates: state.stoppedDates || [],
+    tempAssignments: state.tempAssignments || [],
+    settings: {
+      globalOffset: state.settings?.globalOffset ?? 0,
+      baseDate: state.settings?.baseDate || '2024-04-07',
+      tableScale: state.settings?.tableScale ?? 1.0,
+      videoChecked: !!state.settings?.videoChecked,
+      videoResetPeriod: state.settings?.videoResetPeriod || ''
+    },
+    spotFolders: state.spotFolders || [],
+    spots: state.spots || [],
+    generalMemo: state.generalMemo || '',
+    generalMemoImagesBase64: state.generalMemoImagesBase64 || []
+  };
+}
+
 function exportBackup() {
-  const blob = new Blob([JSON.stringify({ ...state, spotFolders: state.routeFolders || [], spots: state.routeItems || [] }, null, 2)], { type: 'application/json' });
+  const blob = new Blob([JSON.stringify(buildBackupPayload(), null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = `浅野便_web_${fmtDate(new Date())}.json`;
   a.click();
 }
+
 async function shareBackup() {
   const fileName = `浅野便_web_${fmtDate(new Date())}.json`;
-  const jsonStr = JSON.stringify({ ...state, spotFolders: state.routeFolders || [], spots: state.routeItems || [] }, null, 2);
+  const jsonStr = JSON.stringify(buildBackupPayload(), null, 2);
   const blob = new Blob([jsonStr], { type: 'application/json' });
   const file = new File([blob], fileName, { type: 'application/json' });
 
-  // スマホの「共有シート（LINE等）」にファイルを直接渡せるか判定
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
     try {
       await navigator.share({
         title: '浅野便 バックアップ',
         files: [file]
       });
-    } catch (err) {
-      // ユーザーが共有をキャンセルした場合は何もしない
-    }
+    } catch (err) {}
   } else {
-    // 非対応のブラウザやPCの場合は、通常の保存（ダウンロード）に切り替える
-     showNoticeDialog('このブラウザはファイル直接共有に非対応のため、保存（ダウンロード）します。', 'お知らせ');
+    showNoticeDialog('このブラウザはファイル直接共有に非対応のため、保存（ダウンロード）します。', 'お知らせ');
     exportBackup();
   }
 }
@@ -1205,11 +1234,8 @@ async function importBackupFile(e) {
           });
         }
         if (useRoute) {
-          if (Array.isArray(data.spotFolders)) state.routeFolders = data.spotFolders;
-          else if (Array.isArray(data.routeFolders)) state.routeFolders = data.routeFolders;
-
-          if (Array.isArray(data.spots)) state.routeItems = data.spots;
-          else if (Array.isArray(data.routeItems)) state.routeItems = data.routeItems;
+           state.spotFolders = Array.isArray(data.spotFolders) ? data.spotFolders : [];
+           state.spots = Array.isArray(data.spots) ? data.spots : [];
         } 
          
         await persist();
@@ -1228,15 +1254,21 @@ async function importBackupFile(e) {
 }
 function applyImportedJson(json) {
   state = {
+    version: 2,
+    includeMemos: true,
+    exportedAt: json.exportedAt || Date.now(),
     jobs: json.jobs || [],
     people: json.people || [],
     stoppedDates: json.stoppedDates || [],
     tempAssignments: json.tempAssignments || [],
-    settings: Object.assign({ globalOffset: 0, baseDate: '2024-04-07', tableScale: 1.0, videoChecked: false }, json.settings || {}),
+    settings: Object.assign(
+      { globalOffset: 0, baseDate: '2024-04-07', tableScale: 1.0, videoChecked: false, videoResetPeriod: '' },
+      json.settings || {}
+    ),
     generalMemo: json.generalMemo || '',
     generalMemoImagesBase64: json.generalMemoImagesBase64 || [],
-    routeFolders: json.spotFolders || json.routeFolders || [],
-    routeItems: json.spots || json.routeItems || []
+    spotFolders: json.spotFolders || [],
+    spots: json.spots || []
   };
 }
 async function resetToDefault() {
@@ -1569,7 +1601,7 @@ attachBottomSheetSwipe('personMemoModal', closePersonMemoModal);
 
 
 /* =========================================================================
-17. 行き先・ルート画面（Android版準拠：JSON互換・カスタム削除ダイアログ・↑↓並び替え）
+   17. 行き先・ルート画面（Android版とキー名・型を完全統一）
    ========================================================================= */
 let currentRouteFolderId = null;
 let editingRouteFolderId = null;
@@ -1577,12 +1609,12 @@ let editingRouteItemId = null;
 let routeSortMode = null; // null | 'folder' | 'item'
 
 function ensureRouteState() {
-  if (!Array.isArray(state.routeFolders)) {
-    state.routeFolders = state.spotFolders || state.destinationFolders || state.folders || [];
-  }
-  if (!Array.isArray(state.routeItems)) {
-    state.routeItems = state.spots || state.destinations || state.routes || state.places || [];
-  }
+  if (!Array.isArray(state.spotFolders)) state.spotFolders = [];
+  if (!Array.isArray(state.spots)) state.spots = [];
+}
+
+function nextNumericId(list) {
+  return list.reduce((m, item) => Math.max(m, Number(item.id) || 0), 0) + 1;
 }
 
 function closeModal(id) {
@@ -1590,7 +1622,6 @@ function closeModal(id) {
   if (el) el.classList.remove('active');
 }
 
-/* スマホの「戻る」ボタン対応 */
 window.addEventListener('popstate', () => {
   const folderModal = document.getElementById('routeFolderModal');
   const itemModal = document.getElementById('routeItemModal');
@@ -1607,11 +1638,11 @@ window.addEventListener('popstate', () => {
   if (routeScreen && routeScreen.classList.contains('active')) {
     if (routeSortMode) {
       routeSortMode = null;
-      if (currentRouteFolderId) renderRouteItems(currentRouteFolderId);
+      if (currentRouteFolderId != null) renderRouteItems(currentRouteFolderId);
       else renderRouteFolders();
       return;
     }
-    if (currentRouteFolderId) {
+    if (currentRouteFolderId != null) {
       showRouteFolderView(false);
     } else {
       closeRouteScreen(false);
@@ -1649,52 +1680,50 @@ function showRouteFolderView(fromButton = true) {
 
 function openRouteFolder(folderId) {
   if (routeSortMode === 'folder') return;
-  currentRouteFolderId = folderId;
+  currentRouteFolderId = Number(folderId);
   routeSortMode = null;
-  const folder = state.routeFolders.find(f => f.id === folderId);
+  const folder = state.spotFolders.find(f => Number(f.id) === currentRouteFolderId);
   if (!folder) return;
   document.getElementById('routeCurrentFolderName').textContent = folder.name;
   document.getElementById('routeFolderView').style.display = 'none';
   document.getElementById('routeItemsView').style.display = 'flex';
-  renderRouteItems(folderId);
-  history.pushState({ routeView: 'items', folderId }, '');
+  renderRouteItems(currentRouteFolderId);
+  history.pushState({ routeView: 'items', folderId: currentRouteFolderId }, '');
 }
 
 function toggleRouteSortMode(target) {
-  if (routeSortMode === target) {
-    routeSortMode = null;
-  } else {
-    routeSortMode = target;
-  }
+  routeSortMode = (routeSortMode === target) ? null : target;
   if (target === 'folder') renderRouteFolders();
   else renderRouteItems(currentRouteFolderId);
 }
 
 function moveRouteFolder(idx, dir) {
+  const sorted = [...state.spotFolders].sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
   const to = idx + dir;
-  if (to < 0 || to >= state.routeFolders.length) return;
-  const tmp = state.routeFolders[idx];
-  state.routeFolders[idx] = state.routeFolders[to];
-  state.routeFolders[to] = tmp;
+  if (to < 0 || to >= sorted.length) return;
+  const tmp = sorted[idx];
+  sorted[idx] = sorted[to];
+  sorted[to] = tmp;
+  sorted.forEach((f, i) => { f.sortOrder = i; });
+  state.spotFolders = sorted;
   persist();
   renderRouteFolders();
 }
 
 function moveRouteItem(folderId, itemId, dir) {
-  const groupIdxs = [];
-  state.routeItems.forEach((it, idx) => {
-    if (it.folderId === folderId) groupIdxs.push(idx);
-  });
-  const pos = groupIdxs.findIndex(i => state.routeItems[i].id === itemId);
+  const fId = folderId == null ? null : Number(folderId);
+  const group = state.spots
+    .filter(it => (it.folderId == null ? null : Number(it.folderId)) === fId)
+    .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
+  const pos = group.findIndex(i => Number(i.id) === Number(itemId));
   const targetPos = pos + dir;
-  if (pos < 0 || targetPos < 0 || targetPos >= groupIdxs.length) return;
-  const iA = groupIdxs[pos];
-  const iB = groupIdxs[targetPos];
-  const tmp = state.routeItems[iA];
-  state.routeItems[iA] = state.routeItems[iB];
-  state.routeItems[iB] = tmp;
+  if (pos < 0 || targetPos < 0 || targetPos >= group.length) return;
+  const tmp = group[pos];
+  group[pos] = group[targetPos];
+  group[targetPos] = tmp;
+  group.forEach((it, i) => { it.sortOrder = i; });
   persist();
-  renderRouteItems(folderId);
+  renderRouteItems(fId);
 }
 
 function renderRouteFolders() {
@@ -1705,7 +1734,6 @@ function renderRouteFolders() {
   listEl.innerHTML = '';
   unassignedEl.innerHTML = '';
 
-  // ヘッダーの「並び替え」ボタン表示切り替え
   const sortBtn = document.querySelector('#routeFolderView .route-header-actions button');
   if (sortBtn) {
     sortBtn.textContent = isSorting ? '並び替え完了' : '並び替え';
@@ -1717,8 +1745,9 @@ function renderRouteFolders() {
     footerBtn.onclick = isSorting ? () => toggleRouteSortMode('folder') : () => closeRouteScreen();
   }
 
-  state.routeFolders.forEach((folder, idx) => {
-    const count = state.routeItems.filter(i => i.folderId === folder.id).length;
+  const folders = [...state.spotFolders].sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
+  folders.forEach((folder, idx) => {
+    const count = state.spots.filter(i => Number(i.folderId) === Number(folder.id)).length;
     const card = document.createElement('div');
     card.className = 'route-folder-card';
     if (isSorting) {
@@ -1732,7 +1761,7 @@ function renderRouteFolders() {
         </div>
         <div style="display:flex;gap:6px;">
           <button class="route-card-menu-btn" ${idx === 0 ? 'disabled style="opacity:0.3;"' : ''} data-dir="-1">↑</button>
-          <button class="route-card-menu-btn" ${idx === state.routeFolders.length - 1 ? 'disabled style="opacity:0.3;"' : ''} data-dir="1">↓</button>
+          <button class="route-card-menu-btn" ${idx === folders.length - 1 ? 'disabled style="opacity:0.3;"' : ''} data-dir="1">↓</button>
         </div>
       `;
       card.querySelectorAll('button[data-dir]').forEach(btn => {
@@ -1765,7 +1794,9 @@ function renderRouteFolders() {
   });
 
   if (!isSorting) {
-    const unassigned = state.routeItems.filter(i => !i.folderId);
+    const unassigned = state.spots
+      .filter(i => i.folderId == null)
+      .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
     unassigned.forEach(item => {
       unassignedEl.appendChild(createRouteItemCard(item, false, 0, 0));
     });
@@ -1773,6 +1804,7 @@ function renderRouteFolders() {
 }
 
 function renderRouteItems(folderId) {
+  const fId = folderId == null ? null : Number(folderId);
   const isSorting = routeSortMode === 'item';
   const listEl = document.getElementById('routeFolderItemsList');
   listEl.innerHTML = '';
@@ -1788,7 +1820,9 @@ function renderRouteItems(folderId) {
     footerBtn.onclick = isSorting ? () => toggleRouteSortMode('item') : () => showRouteFolderView();
   }
 
-  const items = state.routeItems.filter(i => i.folderId === folderId);
+  const items = state.spots
+    .filter(i => (i.folderId == null ? null : Number(i.folderId)) === fId)
+    .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
   items.forEach((item, idx) => {
     listEl.appendChild(createRouteItemCard(item, isSorting, idx, items.length));
   });
@@ -1797,14 +1831,14 @@ function renderRouteItems(folderId) {
 function createRouteItemCard(item, isSorting, idx, total) {
   const card = document.createElement('div');
   card.className = 'route-item-card';
-  const dest = item.destination || item.address || item.latLng || '';
-  const way = item.waypoint || item.waypoints || '';
+  const dest = item.destination || '';
+  const way = item.waypoints || '';
   const hasWay = !!(way && String(way).trim());
 
   if (isSorting) {
     card.innerHTML = `
       <div class="route-item-top" style="align-items:center;">
-        <div class="route-item-title">📍 ${escapeHtml(item.name || item.title || '')}</div>
+        <div class="route-item-title">📍 ${escapeHtml(item.title || '')}</div>
         <div style="display:flex;gap:6px;">
           <button class="route-card-menu-btn" ${idx === 0 ? 'disabled style="opacity:0.3;"' : ''} data-dir="-1">↑</button>
           <button class="route-card-menu-btn" ${idx === total - 1 ? 'disabled style="opacity:0.3;"' : ''} data-dir="1">↓</button>
@@ -1822,7 +1856,7 @@ function createRouteItemCard(item, isSorting, idx, total) {
 
   card.innerHTML = `
     <div class="route-item-top">
-      <div class="route-item-title">📍 ${escapeHtml(item.name || item.title || '')}</div>
+      <div class="route-item-title">📍 ${escapeHtml(item.title || '')}</div>
       <button class="route-item-edit-btn" title="編集">✎</button>
     </div>
     ${hasWay ? `<div class="route-item-way">経由：${escapeHtml(way)}</div>` : ''}
@@ -1845,18 +1879,18 @@ function launchGoogleMapsNav(dest, way) {
   if (!dest) return;
   let url = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(String(dest).trim())}&travelmode=driving`;
   if (way && String(way).trim()) {
-    url += `&waypoints=${encodeURIComponent(String(way).trim())}`;
+    const joined = String(way).split('\n').map(s => s.trim()).filter(Boolean).join('|');
+    if (joined) url += `&waypoints=${encodeURIComponent(joined)}`;
   }
   window.open(url, '_blank');
 }
 
-/* フォルダ追加・編集・削除（カスタムダイアログ使用） */
 function openRouteFolderModal(folderId = null) {
   ensureRouteState();
-  editingRouteFolderId = folderId;
+  editingRouteFolderId = folderId == null ? null : Number(folderId);
   const delBtn = document.getElementById('routeFolderDeleteBtn');
-  if (folderId) {
-    const f = state.routeFolders.find(x => x.id === folderId);
+  if (editingRouteFolderId != null) {
+    const f = state.spotFolders.find(x => Number(x.id) === editingRouteFolderId);
     document.getElementById('routeFolderModalTitle').textContent = 'フォルダを編集';
     document.getElementById('routeFolderNameInput').value = f ? f.name : '';
     delBtn.style.display = 'inline-block';
@@ -1871,11 +1905,15 @@ function openRouteFolderModal(folderId = null) {
 async function saveRouteFolder() {
   const name = document.getElementById('routeFolderNameInput').value.trim();
   if (!name) return;
-  if (editingRouteFolderId) {
-    const f = state.routeFolders.find(x => x.id === editingRouteFolderId);
+  if (editingRouteFolderId != null) {
+    const f = state.spotFolders.find(x => Number(x.id) === editingRouteFolderId);
     if (f) f.name = name;
   } else {
-    state.routeFolders.push({ id: 'rf_' + Date.now(), name });
+    state.spotFolders.push({
+      id: nextNumericId(state.spotFolders),
+      name,
+      sortOrder: state.spotFolders.length
+    });
   }
   await persist();
   closeModal('routeFolderModal');
@@ -1883,10 +1921,10 @@ async function saveRouteFolder() {
 }
 
 function deleteRouteFolder() {
-  if (!editingRouteFolderId) return;
+  if (editingRouteFolderId == null) return;
   const targetId = editingRouteFolderId;
-  const f = state.routeFolders.find(x => x.id === targetId);
-  closeModal('routeFolderModal'); // ← 先に編集モーダルを閉じる
+  const f = state.spotFolders.find(x => Number(x.id) === targetId);
+  closeModal('routeFolderModal');
 
   openConfirmDialog({
     type: 'warn',
@@ -1895,9 +1933,9 @@ function deleteRouteFolder() {
     bodyHtml: `<div>「${escapeHtml(f ? f.name : '')}」を削除しますか？</div><div class="dialog-warn-text">※中の行き先は「未分類」に移動します</div>`,
     okLabel: '削除する',
     onConfirm: async () => {
-      state.routeFolders = state.routeFolders.filter(x => x.id !== targetId);
-      state.routeItems.forEach(i => {
-        if (i.folderId === targetId) i.folderId = null;
+      state.spotFolders = state.spotFolders.filter(x => Number(x.id) !== targetId);
+      state.spots.forEach(i => {
+        if (Number(i.folderId) === targetId) i.folderId = null;
       });
       await persist();
       renderRouteFolders();
@@ -1905,28 +1943,31 @@ function deleteRouteFolder() {
   });
 }
 
-/* 行き先追加・編集・削除（カスタムダイアログ使用） */
 function openRouteItemModal(defaultFolderId = null, itemId = null) {
   ensureRouteState();
-  editingRouteItemId = itemId;
+  editingRouteItemId = itemId == null ? null : Number(itemId);
   const sel = document.getElementById('routeItemFolderSelect');
   sel.innerHTML = `<option value="">未分類</option>` +
-    state.routeFolders.map(f => `<option value="${f.id}">${escapeHtml(f.name)}</option>`).join('');
+    state.spotFolders
+      .slice()
+      .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0))
+      .map(f => `<option value="${f.id}">${escapeHtml(f.name)}</option>`)
+      .join('');
 
   const delBtn = document.getElementById('routeItemDeleteBtn');
-  if (itemId) {
-    const item = state.routeItems.find(x => x.id === itemId);
+  if (editingRouteItemId != null) {
+    const item = state.spots.find(x => Number(x.id) === editingRouteItemId);
     document.getElementById('routeItemModalTitle').textContent = '行き先の編集';
-    document.getElementById('routeItemNameInput').value = item.name || item.title || '';
-    sel.value = item.folderId || '';
-    document.getElementById('routeItemDestInput').value = item.destination || item.address || item.latLng || '';
-    document.getElementById('routeItemWayInput').value = item.waypoint || item.waypoints || '';
+    document.getElementById('routeItemNameInput').value = item.title || '';
+    sel.value = item.folderId == null ? '' : String(item.folderId);
+    document.getElementById('routeItemDestInput').value = item.destination || '';
+    document.getElementById('routeItemWayInput').value = item.waypoints || '';
     document.getElementById('routeItemMemoInput').value = item.memo || '';
     delBtn.style.display = 'inline-block';
   } else {
     document.getElementById('routeItemModalTitle').textContent = '行き先の追加';
     document.getElementById('routeItemNameInput').value = '';
-    sel.value = defaultFolderId || '';
+    sel.value = defaultFolderId == null ? '' : String(defaultFolderId);
     document.getElementById('routeItemDestInput').value = '';
     document.getElementById('routeItemWayInput').value = '';
     document.getElementById('routeItemMemoInput').value = '';
@@ -1936,102 +1977,54 @@ function openRouteItemModal(defaultFolderId = null, itemId = null) {
 }
 
 async function saveRouteItem() {
-  const name = document.getElementById('routeItemNameInput').value.trim();
+  const title = document.getElementById('routeItemNameInput').value.trim();
   const dest = document.getElementById('routeItemDestInput').value.trim();
-  if (!name || !dest) return;
+  if (!title || !dest) return;
+  const folderVal = document.getElementById('routeItemFolderSelect').value;
   const data = {
-    name,
-    folderId: document.getElementById('routeItemFolderSelect').value || null,
+    title,
+    folderId: folderVal === '' ? null : Number(folderVal),
     destination: dest,
-    waypoint: document.getElementById('routeItemWayInput').value.trim(),
+    waypoints: document.getElementById('routeItemWayInput').value.trim(),
     memo: document.getElementById('routeItemMemoInput').value.trim()
   };
-  if (editingRouteItemId) {
-    const item = state.routeItems.find(x => x.id === editingRouteItemId);
+  if (editingRouteItemId != null) {
+    const item = state.spots.find(x => Number(x.id) === editingRouteItemId);
     if (item) Object.assign(item, data);
   } else {
-    state.routeItems.push({ id: 'ri_' + Date.now(), ...data });
+    const countInFolder = state.spots.filter(i => (i.folderId == null ? null : Number(i.folderId)) === data.folderId).length;
+    state.spots.push({
+      id: nextNumericId(state.spots),
+      ...data,
+      sortOrder: countInFolder
+    });
   }
   await persist();
   closeModal('routeItemModal');
-  if (currentRouteFolderId) renderRouteItems(currentRouteFolderId);
+  if (currentRouteFolderId != null) renderRouteItems(currentRouteFolderId);
   else renderRouteFolders();
 }
 
 function deleteRouteItem() {
-  if (!editingRouteItemId) return;
+  if (editingRouteItemId == null) return;
   const targetId = editingRouteItemId;
-  const item = state.routeItems.find(x => x.id === targetId);
-  closeModal('routeItemModal'); // ← 先に編集モーダルを閉じる
+  const item = state.spots.find(x => Number(x.id) === targetId);
+  closeModal('routeItemModal');
 
   openConfirmDialog({
     type: 'warn',
     icon: '▲',
     title: '行き先の削除',
-    bodyHtml: `<div>「${escapeHtml(item ? (item.name || item.title || '') : '')}」を削除しますか？</div><div class="dialog-warn-strong">元には戻せません</div>`,
+    bodyHtml: `<div>「${escapeHtml(item ? (item.title || '') : '')}」を削除しますか？</div><div class="dialog-warn-strong">元には戻せません</div>`,
     okLabel: '削除する',
     onConfirm: async () => {
-      state.routeItems = state.routeItems.filter(i => i.id !== targetId);
+      state.spots = state.spots.filter(i => Number(i.id) !== targetId);
       await persist();
-      if (currentRouteFolderId) renderRouteItems(currentRouteFolderId);
+      if (currentRouteFolderId != null) renderRouteItems(currentRouteFolderId);
       else renderRouteFolders();
     }
   });
 }
-
-function escapeHtml(str) {
-  return String(str).replace(/[&<>"']/g, s => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-  }[s]));
-}
-
-/* コース名セル（左端列）の右スワイプ検知（コース名や表を一切動かさない） */
-(() => {
-  const SWIPE_X_THRESHOLD = 45;
-  const MAX_Y_DRIFT = 35;
-  let startX = 0, startY = 0, tracking = false, swipedRight = false;
-
-  document.addEventListener('touchstart', (e) => {
-    const td = e.target.closest('#rotTable tbody td.sticky-col');
-    if (!td) return;
-    if (document.querySelector('.modal-bg.active, .screen.active')) return;
-    startX = e.touches[0].clientX;
-    startY = e.touches[0].clientY;
-    tracking = true;
-    swipedRight = false;
-  }, { passive: true });
-
-  document.addEventListener('touchmove', (e) => {
-    if (!tracking) return;
-    const dx = e.touches[0].clientX - startX;
-    const dy = Math.abs(e.touches[0].clientY - startY);
-
-    if (dy > MAX_Y_DRIFT) {
-      tracking = false;
-      return;
-    }
-    if (dx > 8) {
-      if (e.cancelable) e.preventDefault();
-      e.stopPropagation();
-      if (dx >= SWIPE_X_THRESHOLD) swipedRight = true;
-    }
-  }, { passive: false });
-
-  document.addEventListener('touchend', () => {
-    if (!tracking) return;
-    tracking = false;
-    if (swipedRight) {
-      swipedRight = false;
-      if (navigator.vibrate) navigator.vibrate(25);
-      openRouteScreen();
-    }
-  }, { passive: true });
-
-  document.addEventListener('touchcancel', () => {
-    tracking = false;
-    swipedRight = false;
-  }, { passive: true });
-})();
 
 /* =========================================================================
    18. 人名メモ（メンバー一覧）
