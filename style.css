@@ -1581,3 +1581,46 @@ header button.scale-btn,
 .menu-card-btn.danger-card .btn-desc {
   color: #fecaca;
 }
+
+/* 共有フローのまとまり */
+.share-flow-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+/* 3つをつなぐ矢印 */
+.flow-arrow {
+  font-size: 20px;
+  font-weight: bold;
+  line-height: 1;
+  color: #94a3b8;
+  user-select: none;
+}
+
+/* 真ん中の「データを共有」カード（少し横幅を狭くする） */
+.flow-step-card {
+  width: 82%;
+  box-sizing: border-box;
+  text-align: center;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #1a1d22;
+  border: 1px dashed #64748b;
+  color: #e2e8f0;
+}
+
+.flow-step-title {
+  font-size: 15px;
+  font-weight: bold;
+  margin-bottom: 2px;
+  color: #f8fafc;
+}
+
+.flow-step-desc {
+  font-size: 12px;
+  line-height: 1.4;
+  color: #cbd5e1;
+}
