@@ -1591,12 +1591,20 @@ header button.scale-btn,
   margin-bottom: 10px;
 }
 
-/* 3つをつなぐ矢印（大きく＆見やすく） */
+/* 3つをつなぐ矢印（丸バッジ風） */
 .flow-arrow {
-  font-size: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #312e81;   /* 上のボタンと同系の濃い青紫 */
+  border: 1px solid #6366f1;
+  font-size: 20px;
   font-weight: bold;
   line-height: 1;
-  color: #a5b4fc;
+  color: #ffffff;
   margin: 2px 0;
   user-select: none;
 }
