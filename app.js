@@ -1428,9 +1428,9 @@ async function resetToDefault() {
   });
 }
 
-// LINEアプリを開く
+// LINEアプリを開く（トーク一覧を直接開く公式URL）
 function openLineApp() {
-  window.location.href = 'https://line.me/R/';
+  window.location.href = 'https://line.me/R/nv/chat';
 }
 
 // WebアプリのURLを一般的な共有シートで送る
