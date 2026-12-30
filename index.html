@@ -101,16 +101,28 @@
     <p style="font-size:18px;color:var(--text-sub);margin:0;line-height:1.5;">
       Android版とWeb版の間で、バックアップJSONの書き出し・読み込みを相互に行えます。
     </p>
-    <div class="settings-btn-list">
+  <div class="settings-btn-list">
+  <!-- 共有の流れ（矢印でつなぐ3ステップ） -->
+    <div class="share-flow-group">
       <button class="menu-card-btn primary-card" onclick="exportBackup()">
         <span class="btn-title">バックアップを保存</span>
         <span class="btn-desc">現在のデータを .json ファイルとして端末に保存します</span>
       </button>
 
+      <div class="flow-arrow">↓</div>
+
+      <div class="flow-step-card">
+        <div class="flow-step-title">データを共有</div>
+        <div class="flow-step-desc">保存した .json ファイルをLINEに送ります</div>
+      </div>
+
+      <div class="flow-arrow">↓</div>
+
       <button class="menu-card-btn" onclick="openLineApp()">
         <span class="btn-title">LINEを開く</span>
         <span class="btn-desc">LINEを起動します（トークの「＋」→「ファイル」から送信）</span>
       </button>
+    </div>
 
       <button class="menu-card-btn" onclick="shareAppUrl()">
         <span class="btn-title">このアプリを共有（メール・LINE等）</span>
