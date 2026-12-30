@@ -2560,3 +2560,29 @@ async function moveSortItem(idx, dir) {
     document.addEventListener('touchcancel', onEnd);
   }, { passive: true });
 })();
+
+// LINEアプリを開く
+function openLineApp() {
+  window.location.href = 'https://line.me/R/';
+}
+
+// WebアプリのURLを一般的な共有シートで送る
+async function shareAppUrl() {
+  const shareData = {
+    title: '浅野便 Web版',
+    text: '浅野便のWebアプリです。',
+    url: window.location.href
+  };
+
+  if (navigator.share) {
+    try {
+      await navigator.share(shareData);
+    } catch (err) {
+      if (err && err.name !== 'AbortError') {
+        showNoticeDialog('共有画面を開けませんでした。ブラウザのメニューからURLをコピーして送ってください。', 'お知らせ');
+      }
+    }
+  } else {
+    showNoticeDialog('このブラウザでは共有機能に対応していません。URLをコピーして送ってください。', 'お知らせ');
+  }
+}
