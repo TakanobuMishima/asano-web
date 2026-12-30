@@ -1526,3 +1526,58 @@ header button.scale-btn,
   padding: 12px !important;
   cursor: pointer;
 }
+
+.settings-btn-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.menu-card-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1px solid #383c44;
+  background: #23252a;
+  color: #f1f5f9;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.menu-card-btn .btn-title {
+  font-size: 16px;
+  font-weight: bold;
+  margin-bottom: 4px;
+}
+
+.menu-card-btn .btn-desc {
+  font-size: 13px;
+  line-height: 1.4;
+  color: #cbd5e1;
+  font-weight: normal;
+}
+
+/* 「バックアップを保存」を目立たせる配色 */
+.menu-card-btn.primary-card {
+  background: var(--primary, #6366f1);
+  border-color: transparent;
+  color: #ffffff;
+}
+.menu-card-btn.primary-card .btn-desc {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* 「初期データに戻す」の危険色 */
+.menu-card-btn.danger-card {
+  background: #7f1d1d;
+  border-color: #991b1b;
+  color: #ffffff;
+}
+.menu-card-btn.danger-card .btn-desc {
+  color: #fecaca;
+}
