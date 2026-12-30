@@ -101,13 +101,33 @@
     <p style="font-size:18px;color:var(--text-sub);margin:0;line-height:1.5;">
       Android版とWeb版の間で、バックアップJSONの書き出し・読み込みを相互に行えます。
     </p>
-    <div class="row">
-      <button class="primary" style="padding:12px;" onclick="exportBackup()">バックアップを保存</button>
-      <button style="padding:12px;" onclick="shareBackup()">共有 (LINE等)</button>
+    <div class="settings-btn-list">
+      <button class="menu-card-btn primary-card" onclick="exportBackup()">
+        <span class="btn-title">バックアップを保存</span>
+        <span class="btn-desc">現在のデータを .json ファイルとして端末に保存します</span>
+      </button>
+
+      <button class="menu-card-btn" onclick="openLineApp()">
+        <span class="btn-title">LINEを開く</span>
+        <span class="btn-desc">LINEを起動します（トークの「＋」→「ファイル」から送信）</span>
+      </button>
+
+      <button class="menu-card-btn" onclick="shareAppUrl()">
+        <span class="btn-title">このアプリを共有（メール・LINE等）</span>
+        <span class="btn-desc">このWebアプリのURLを他の人に送ります</span>
+      </button>
+
+      <button class="menu-card-btn" onclick="document.getElementById('importInput').click()">
+        <span class="btn-title">バックアップを読込 (JSON)</span>
+        <span class="btn-desc">保存した .json ファイルからデータを復元します</span>
+      </button>
+      <input id="importInput" type="file" accept="application/json,.json" hidden onchange="importBackupFile(event)">
+
+      <button class="menu-card-btn danger-card" onclick="resetToDefault()">
+        <span class="btn-title">初期データに戻す (default_data.json)</span>
+        <span class="btn-desc">現在の内容を消去し、最初の状態にリセットします</span>
+      </button>
     </div>
-    <button style="padding:12px;" onclick="document.getElementById('importInput').click()">バックアップを読込 (JSON)</button>
-    <input id="importInput" type="file" accept="application/json,.json" hidden onchange="importBackupFile(event)">
-    <button class="danger" style="padding:12px;" onclick="resetToDefault()">初期データに戻す (default_data.json)</button>
   </div>
 </div>
 
