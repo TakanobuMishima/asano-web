@@ -1593,6 +1593,7 @@ closeImgViewer = function() { closeWithHistory(() => { document.getElementById('
       if (res.ok) { applyImportedJson(await res.json()); }
     } catch {}
   }
+  await checkVideoReset(); // ★ここを追加
   renderFooter();
   if (!saved) {
     state.settings.tableScale = getAutoFitVerticalScale();
