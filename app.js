@@ -367,8 +367,10 @@ function scrollToThisWeek() {
     document.getElementById('tableWrap').scrollLeft = Math.max(0, th.offsetLeft - stickyTh.offsetWidth);
   }
 }
-function reloadToThisWeek() {
+async function reloadToThisWeek() {
+  await checkVideoReset(); // ★ここを追加（関数に async を付ける）
   expandedWeeks.clear();
+  renderFooter();          // ★ここを追加（フッターのチェック表示も更新）
   renderTable();
   scrollToThisWeek();
 }
