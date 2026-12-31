@@ -1423,6 +1423,7 @@ async function resetToDefault() {
         if (!res.ok) throw new Error();
         const data = await res.json(); // ★変更：いったん data に入れる
         applyImportedJson(data);       // ★変更：data を渡す
+        await checkVideoReset();
         await persist();
         renderFooter();
         renderTable();
