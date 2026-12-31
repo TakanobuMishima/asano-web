@@ -399,6 +399,19 @@ async function toggleVideoCheck() {
   await persist();
   renderFooter();
 }
+// 毎月1日〜15日を「前半(1)」、16日〜月末を「後半(2)」として期間を判定し、
+// 期間が切り替わっていたら視聴チェックを自動で外す
+async function checkVideoReset() {
+  const now = new Date();
+  const half = now.getDate() >= 16 ? 2 : 1;
+  const currentPeriod = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${half}`;
+
+  if (state.settings.videoResetPeriod !== currentPeriod) {
+    state.settings.videoResetPeriod = currentPeriod;
+    state.settings.videoChecked = false;
+    await persist();
+  }
+}
 async function changeScale(d) {
   state.settings.tableScale = Math.min(1.3, Math.max(0.5, Number(((state.settings.tableScale || 1) + d).toFixed(1))));
   await persist();
