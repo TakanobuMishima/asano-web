@@ -1368,7 +1368,8 @@ async function importBackupFile(e) {
            state.spots = Array.isArray(data.spots) ? data.spots : [];
         } 
          
-        await persist();
+         await checkVideoReset(); // （古いバックアップなら自動でレ点を外す）
+         await persist();
         renderFooter();
         renderTable();
         scrollToThisWeek();
